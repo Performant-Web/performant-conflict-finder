@@ -68,6 +68,7 @@ Figures from the plugins' wordpress.org pages and the WordPress.org API, 2026-12
 | Turn plugins on one by one by hand in the mode | later | §7 |
 | Site Health checks (PHP info, file integrity, mail test) | not doing (WordPress core's Site Health does these) | §7 |
 | A result you can paste into a support request | v0.1 | F5 |
+| Turn plugins on or off one by one by hand in the mode (the row marked later above) | **v0.2** | F7, F8 |
 
 ## 5. Search keywords
 
@@ -111,6 +112,15 @@ All of it free (STANDARDS.md §2). No trialware.
 | Page-cache bypass for test requests | yes |
 | Result as plain text to copy, made on the site | yes |
 | Multisite (super administrator; see §11) | yes |
+
+**v0.2** (written from the lines above marked later; all of it free):
+
+| Capability | In v0.2 |
+| --- | --- |
+| **v0.2:** Manual test: start by hand, or switch from the search, then turn plugins off and on one at a time, with their dependencies moving together | yes |
+| **v0.2:** Mark "Fixed" in a manual test, and a plain result that never names a plugin the tester did not isolate | yes |
+
+**v0.2 not in, and why:** switching the theme stays "not doing" (it is a separate decision for Mike, see the PR description); returning from a manual test to the automatic search is not offered, because the search's steps would no longer match what the tester did by hand (end the test and start a new one).
 
 **Not doing (v1), and why:**
 - Switching the theme: theme settings (customizer values) are stored per theme, and a wrong switch reads as lost data (P4). A later version would be a separate decision.
@@ -172,6 +182,26 @@ v1 is done when every box is checked. "The tester" is a user with `activate_plug
    - [ ] Given the plugin files are removed by hand (FTP) and the loader file is still there, when any request arrives, then the loader does nothing (it checks our plugin's main file exists) and removes itself where it can.
    - [ ] Given the loader file's version differs from the plugin's, when the tester opens the screen, then it says "The loader is out of date" and offers "Update the loader" (same safe write).
 
+7. **F7. Test by hand (v0.2):** the tester turns plugins off and on one at a time. Tools → Conflict Finder → "Start by hand", or "Switch to manual" in the search. Component: `Manual\ManualSet`, `Admin\ManualPanel`, `Admin\ManualActions` (§9). Same safety as F1 to F6: nothing is saved, only the tester is affected, and every exit of F4 works.
+   - [ ] Given the loader is installed, current and nothing is pending (F3), when the tester presses "Start by hand", then a manual test begins with every plugin on (the saved set) and the panel lists each plugin with its version and a "Turn off" button. Given any of those checks fails, then "Start by hand" is disabled with the same reason as "Start the test".
+   - [ ] Given a search is running, when the tester presses "Switch to manual", then the plugins that are on in the current step stay as they are, the mode becomes manual, and the search is not resumable (the screen says so before the button is pressed).
+   - [ ] Given a manual test, when the tester presses "Turn off" on one plugin, then exactly that plugin, and any plugin that requires it (`Requires Plugins`), are off on the next request; the panel names the plugins that went with it ("also off: …"). When the tester presses "Turn on" on a plugin, then it and the plugins it requires are on, and the panel names them.
+   - [ ] Given the plugins the tester ticked "keep on", and our plugin, when the panel is shown, then they show as "Kept on" with no button, and no request can turn them off.
+   - [ ] Given a toggle request, when it arrives, then it carries one plugin identifier and a nonce; the identifier must match a plugin in the server's own inventory, else nothing changes and the screen says "Unknown plugin". The new set is built on the server from the stored one; the browser never sends a list (§6.5).
+   - [ ] Given a toggle has been accepted, when the same request is sent again, or one from an earlier view of the panel, then it is refused (one use per view, as F2).
+   - [ ] Given a manual test is on, when the tester loads any admin page, then the banner shows "Testing by hand: n of m plugins on" with "Fixed" and "End test", and no "Still broken" button; the admin-bar item and the end-test URL work as in F4.
+   - [ ] Given a manual test is on, when a plugin that is on causes a fatal error, then the test ends as in F4, and the screen names the last plugin the tester turned on, as a hint, not as a finding.
+   - [ ] Given a plugin file is removed from disk during a manual test, when the panel is next built, then it is dropped from the list and the set is rebuilt without it.
+   - [ ] Given the tester has made more than 100 toggles, when the next one is accepted, then the oldest history entry is dropped and the note says "earlier toggles omitted" (the session record stays small).
+   - [ ] Empty state: given zero or one optional plugin, when the panel is built, then it says there is nothing to turn off by hand and offers "End test". Error state: a refused toggle (unknown plugin, kept on, repeated, test ended) keeps the set as it was and says why. Permission state: a user without `activate_plugins` (on multisite, a site administrator who is not a super administrator) is refused on every manual action, and a request without a valid nonce is refused.
+
+8. **F8. Result of a manual test (v0.2):** what the tester takes away. Component: `Report\ManualNote` (§9).
+   - [ ] Given a manual test, when the tester presses "Fixed" and exactly one optional plugin is off compared with the saved set, then the result says "With this plugin off the problem was fixed", names its name and version, and says the tester found it by hand and that nothing was changed on the site.
+   - [ ] Given "Fixed" is pressed while more than one optional plugin is off, then the result lists the plugins that were off, says the cause is one of them or a combination, and names none. It offers "Keep testing" (the test stays on) and "End test". It never guesses (§6.8).
+   - [ ] Given "Fixed" is pressed while no optional plugin is off, then the result says the problem is gone with everything on, so no plugin can be named, and the test can be ended.
+   - [ ] Given any manual result, when the tester presses "Copy", then the plain-text note has the same fields and limits as F5 (versions, no email, no path, no URL past the host, no option value) plus the list of toggles in order, with "by hand" in place of the step list.
+   - [ ] Given the result has been shown, when the tester returns within the session, then it is still there until the next test starts or the plugin is uninstalled (it replaces the stored last result, with a `mode` field; a v0.1 result without the field is read as automatic).
+
 ## 9. Design
 
 **Components** (one job each):
@@ -194,6 +224,17 @@ v1 is done when every box is checked. "The tester" is a user with `activate_plug
 | 14 | `Report\Note` | Builds the plain-text result (CORE C8 rules) | 8 |
 | 15 | `Lifecycle` | Deactivation (end tests, remove file) and uninstall (CORE C12) | 2, 5 |
 
+**v0.2 components** (added in v0.2; the 15 above do not change, except that `Admin\Banner` (11) shows the manual wording of F7 and `Session\SessionStore` (5) holds the three fields below):
+
+| # | Component | Job | Depends on |
+| --- | --- | --- | --- |
+| 16 | `Manual\ManualSet` | Pure function: given the current set, one plugin and on or off, returns the new set with dependency groups moved together and the plugins that moved with it | 7 |
+| 17 | `Admin\ManualPanel` | Draws the list of plugins with their buttons, the "also off" notice and the empty and error states | 16, 12 |
+| 18 | `Admin\ManualActions` | `admin-post` handlers `perfconflict_manual`, `perfconflict_toggle`, `perfconflict_mark`, each with capability, nonce and one-use check | 5, 16 |
+| 19 | `Report\ManualNote` | Builds the plain-text result of F8 (CORE C8 rules) | 16 |
+
+CORE components: no new ones. The loader (3) is unchanged: a manual set is stored in the session like a step's set.
+
 CORE components used: C1 bootstrap, C3 admin UI kit, C8 copy diagnostics, C12 lifecycle. Not used: C5, C6, C7, C11 (no job runner, no log, no outside call, no licence).
 
 **Data:**
@@ -208,9 +249,13 @@ CORE components used: C1 bootstrap, C3 admin UI kit, C8 copy diagnostics, C12 li
 | Loader file | `wp-content/mu-plugins/performant-plugin-conflict-finder-loader.php` | not written | yes (also on deactivation) |
 | Cookie | `perfconflict_` + `COOKIEHASH`, HttpOnly, one hour | not set | cleared when the test ends |
 
+**v0.2 data:** no new option, table or cookie. The session record (option `perfconflict_sessions`) gains `mode` (`search` or `manual`; a record without it is `search`), `off` (plugin files turned off by hand) and `toggles` (at most 100 entries of plugin file, on or off, time). The last result gains `mode`. Plugin files and times are not personal data. Records last at most one hour, so no migration is needed; a v0.1 record is read as `search`. Removed on uninstall with the options above.
+
 No custom tables. Multisite: options are per site; the loader file is network-wide (one file serves every site).
 
 **Hooks and REST:** no REST routes in v0.1. `admin-post` actions `perfconflict_install`, `perfconflict_start`, `perfconflict_answer`, `perfconflict_end`, `perfconflict_keep_data`, each requiring `activate_plugins` (super administrator on multisite) and a nonce, except the end-test URL, which needs only the valid cookie (ending a test can only help). One developer filter: `perfconflict_keep_on` (array of plugin files always kept on, for hosts and agencies).
+
+**v0.2 hooks:** `admin-post` actions `perfconflict_manual` (start by hand or switch), `perfconflict_toggle` (one plugin identifier) and `perfconflict_mark` (the "Fixed" of a manual test), same capability and nonce rules. No REST routes and no new filter.
 
 **Admin UI:** one submenu, Tools → Conflict Finder. The status header shows one of: "Ready", "Loader not installed", "Loader out of date", "Not safe to test: updates pending", "Testing". Empty state: the introduction. Error state: the reason and the fix. Loading: steps are full page loads, no JavaScript is needed. The banner and the admin-bar item show only during the tester's own test; they are the one feature that appears outside our screen (STANDARDS N1: an owner-started feature, listed here).
 
@@ -228,6 +273,9 @@ No custom tables. Multisite: options are per site; the loader file is network-wi
 | `src/Admin/Screen`, `src/Admin/Actions` | F1, F2, F4, F5 | administrator, editor (refused), super administrator (multisite) |
 | `src/Report/*` | F5 | administrator |
 | `src/Lifecycle` | F6 | administrator |
+| `src/Manual/*` (v0.2) | F7 | administrator |
+| `src/Admin/ManualPanel`, `src/Admin/ManualActions` (v0.2) | F7, F8 | administrator, editor (refused), super administrator (multisite) |
+| `src/Report/ManualNote` (v0.2) | F8 | administrator |
 
 ## 10. Performance budget
 
@@ -238,6 +286,8 @@ No custom tables. Multisite: options are per site; the loader file is network-wi
 | Our admin screen (starting budget, set after the first measurement) | ≤ 15 queries on the large fixture | QUALITY.md §5 |
 | Banner on other admin pages | 0 queries when there is no cookie; reuses the one read when there is | a test |
 | Background work | none | — |
+| **v0.2:** a request with a valid cookie in manual mode | same +1 query as above; the toggle history rides in the same record | a test that counts queries |
+| **v0.2:** the manual panel | ≤ 15 queries on the large fixture, and ≤ 200 plugins listed without a second query per plugin | QUALITY.md §5 |
 
 Time budgets are measured nightly or at release, not as a PR gate (DECISIONS row 109).
 
@@ -271,8 +321,16 @@ Time budgets are measured nightly or at release, not as a PR gate (DECISIONS row
 | F6 | e2e, `tests/e2e/lifecycle.spec.ts` | Deactivate removes the file and ends tests; uninstall passes the leftover scan; an orphaned loader does nothing |
 | F5 | unit, `tests/phpunit/Report/NoteTest.php` | The note contains none of: an email, a path, a URL past the host, an option value |
 | P4 | e2e, `tests/e2e/no-data-change.spec.ts` | A database comparison before and after a whole test shows only our options changed |
+| **v0.2:** F7 | unit, `tests/phpunit/Manual/ManualSetTest.php` | For chains, diamonds and a missing requirement, every toggle leaves no plugin on with a required plugin off; turning off then on returns the same set; the "also off" list is exact |
+| **v0.2:** F7, §6.5 | e2e, `tests/e2e/manual-toggle.spec.ts` | The panel turns a fixture plugin off and on with its marker appearing and disappearing; an unknown identifier, a kept-on plugin, a repeated request and a missing nonce change nothing |
+| **v0.2:** F7, §6.1, §6.3 | e2e, `tests/e2e/manual-never-writes.spec.ts` | In a manual test the stored plugin list is byte-identical before and after, and a second browser context loads the saved set at every toggle |
+| **v0.2:** F7, F4 | e2e, `tests/e2e/manual-exit.spec.ts` | The banner (manual wording), the admin-bar item, the end URL, logout, cookie expiry and a fatal all end a manual test; an editor never sees the banner |
+| **v0.2:** F7 | e2e, `tests/e2e/manual-permissions.spec.ts` | Editor, subscriber, logged-out requests and a multisite site administrator are refused on the three new actions |
+| **v0.2:** F8 | unit, `tests/phpunit/Report/ManualNoteTest.php` | One plugin off names it; two or more name none; none off says no plugin can be named; the note has no email, path, URL past the host or option value |
 
 Edge cases to test: zero or one active plugins; 200 active plugins; a plugin with a missing dependency; a must-use plugin that breaks; the tester's own login plugin as a suspect (offer "keep on"); a fatal on the very first step; two tabs of the same test; a cookie from a deleted test; multisite with a network-active suspect; a read-only `mu-plugins` folder; a site where `wp-content` is relocated (`WPMU_PLUGIN_DIR`).
+
+**v0.2 edge cases:** a manual test started from the search; 100 or more toggles; a plugin deleted from disk mid-test; a dependency group of three turned off from its last member; "Fixed" with everything on.
 
 ## 13. Privacy, security and outside connections
 
@@ -298,6 +356,8 @@ Edge cases to test: zero or one active plugins; 200 active plugins; a plugin wit
 5. How to detect a pending database upgrade by a plugin other than core (for example WooCommerce's own upgrade notice) without per-plugin code. v0.1 checks core's `db_version` and `update_plugins` only. Resolver: developer.
 6. Whether the user-id check can happen early enough that a stolen cookie yields no filtered plugin list at all (the loader runs before authentication). Resolver: developer, with a test.
 7. Cookie scope on a multisite with subdomains: one cookie per site, or one for the network. Resolver: developer.
+8. **v0.2:** Whether `Requires Plugins` data alone is enough to move a dependency group in the manual panel when the tester turns on a plugin whose required plugin is not installed (open question 4 applies). Resolver: developer, with a fixture. Until then the panel refuses to turn it on and says why.
+9. **v0.2:** Whether 100 toggles is a sensible cap, and whether the history should be kept in the loader's one query or a second. Resolver: developer, from the query-count test.
 
 ## 16. Sources
 

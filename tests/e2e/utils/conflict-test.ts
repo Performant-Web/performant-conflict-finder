@@ -100,3 +100,14 @@ export function sessionsRaw(): string {
 export function isMultisite(): boolean {
 	return testsCli( 'wp eval "echo (int) is_multisite();" --skip-plugins --skip-themes' ).trim() === '1';
 }
+
+/** The stored active_plugins as one string, read with plugins skipped, to compare byte for byte. */
+export function activePluginsRaw(): string {
+	return testsCli( 'wp option get active_plugins --format=json --skip-plugins --skip-themes' ).trim();
+}
+
+/** How many session records are stored: zero when the option is not stored or empty. */
+export function sessionCount(): number {
+	const raw = sessionsRaw();
+	return 'none' === raw ? 0 : Object.keys( JSON.parse( raw ) as object ).length;
+}

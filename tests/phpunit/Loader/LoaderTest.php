@@ -222,6 +222,39 @@ class LoaderTest extends WP_UnitTestCase {
 		$this->assertStringEndsWith( 'perfconflict-fixture-fatal/perfconflict-fixture-fatal.php', $result['file'] );
 	}
 
+	public function test_a_fatal_during_a_manual_test_saves_its_mode_and_toggles() {
+		$token = TestSession::start( $this->user_id, array( self::MARKER ) );
+		SessionStore::update( $token, array( 'mode' => 'manual' ) );
+		SessionStore::add_toggle( $token, self::MARKER, 'on', array( self::MARKER ) );
+		TestSession::run_loader();
+		perfconflict_loader_shutdown(
+			array(
+				'type'    => E_ERROR,
+				'message' => 'x',
+				'file'    => WP_PLUGIN_DIR . '/perfconflict-fixture-fatal/perfconflict-fixture-fatal.php',
+				'line'    => 1,
+			)
+		);
+
+		$result = get_option( 'perfconflict_last_result' );
+		$this->assertSame( 'manual', $result['mode'] );
+		$this->assertSame( self::MARKER, $result['toggles'][0]['file'] );
+		$this->assertSame( array(), $result['history'] );
+	}
+
+	public function test_a_manual_test_with_100_toggles_adds_one_query() {
+		global $wpdb;
+		$token = TestSession::start( $this->user_id, array( self::MARKER ) );
+		SessionStore::update( $token, array( 'mode' => 'manual' ) );
+		for ( $i = 0; $i < 100; $i++ ) {
+			SessionStore::add_toggle( $token, self::MARKER, 0 === $i % 2 ? 'off' : 'on', array( self::MARKER, self::OTHER ) );
+		}
+
+		$before = $wpdb->num_queries;
+		TestSession::run_loader();
+		$this->assertSame( $before + 1, $wpdb->num_queries );
+	}
+
 	public function test_a_warning_does_not_end_the_test() {
 		$token = TestSession::start( $this->user_id, array( self::MARKER ) );
 		TestSession::run_loader();

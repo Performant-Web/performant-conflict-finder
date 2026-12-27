@@ -57,7 +57,7 @@ Figures from the plugins' wordpress.org pages and the WordPress.org API, 2026-12
 
 **Our angle in one sentence:** the same job, done so that it cannot change the site for anyone else and always has a way out.
 
-**Parity with the closest competitor's free version.** Health Check & Troubleshooting and Plugin Detective, read from their wordpress.org pages on 2026-12-24 (the research did not read Health Check's readme in full; open question 1 has the developer re-read both before building).
+**Parity with the closest competitor's free version.** Health Check & Troubleshooting and Plugin Detective, read from their wordpress.org pages on 2026-12-24 (the research did not read Health Check's readme in full; the table stands for v0.1, and both readmes are re-read before the WordPress.org submission, where any missing free feature becomes a row).
 
 | Their free version | Ours (v0.1 / later / not doing) | Where (§ or F-number) |
 | --- | --- | --- |
@@ -349,7 +349,7 @@ Edge cases to test: zero or one active plugins; 200 active plugins; a plugin wit
 
 ## 15. Open questions
 
-1. The developer re-reads the readmes of Health Check & Troubleshooting and Plugin Detective (the research did not read Health Check's in full) and adds any free feature missing from §4's parity table. Resolver: developer, first issue.
+1. ~~Re-read both readmes and complete §4's parity table.~~ Closed 2026-12-27 (lead decision, issue #63): read enough for v0.1; both readmes are re-read before the WordPress.org submission, and any missing free feature becomes a row then.
 2. Does WordPress.org plugin review accept a plugin that writes one file to `mu-plugins/` on the owner's request? Health Check and Query Monitor's `db.php` drop-in suggest yes; the guidelines were not re-read. Resolver: developer reads the guidelines in the first issue, and runs Plugin Check on the file.
 3. The cookie lifetime (one hour is a default from the research, not measured) and how a test ends if the tester is locked out by a fatal error in the admin: needs a test on a real fatal (`fatal-ends-test.spec.ts`). Resolver: developer.
 4. Does `Requires Plugins` cover every dependency a real add-on has, or is a manual "keep together" list needed? Resolver: developer, with WooCommerce and two add-ons in the fixture; if needed, a filter `perfconflict_keep_on`-style list.

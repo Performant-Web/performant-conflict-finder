@@ -203,7 +203,7 @@ final class Note {
 	 * @param array<string, array<string, mixed>> $inventory The inventory.
 	 * @return array{name: string, version: string}
 	 */
-	private static function describe( string $file, array $inventory ): array {
+	public static function describe( string $file, array $inventory ): array {
 		if ( ! isset( $inventory[ $file ] ) ) {
 			return array(
 				'name'    => $file,
@@ -319,7 +319,7 @@ final class Note {
 	 * @param string $text The text.
 	 * @return string
 	 */
-	private static function clean( string $text ): string {
+	public static function clean( string $text ): string {
 		return (string) preg_replace( self::EMAIL, '[email]', wp_strip_all_tags( $text ) );
 	}
 }

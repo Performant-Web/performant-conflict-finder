@@ -72,6 +72,42 @@ class BannerTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'value="perfconflict_end"', $out );
 	}
 
+	public function test_manual_banner_wording_and_buttons(): void {
+		$this->session( $this->admin );
+		$GLOBALS['perfconflict_loader_session']['mode'] = 'manual';
+		$out = $this->banner();
+		$this->assertStringContainsString( 'Testing by hand: 3 of 5 plugins on', $out );
+		$this->assertStringNotContainsString( 'step 2', $out );
+		$this->assertStringContainsString( 'value="perfconflict_mark"', $out );
+		$this->assertStringContainsString( 'abc123', $out );
+		$this->assertStringContainsString( 'Fixed', $out );
+		$this->assertStringContainsString( 'End test', $out );
+		$this->assertStringContainsString( 'value="perfconflict_end"', $out );
+		$this->assertStringNotContainsString( 'perfconflict_answer', $out );
+		$this->assertStringNotContainsString( 'Still broken', $out );
+	}
+
+	public function test_search_mode_banner_is_the_existing_one(): void {
+		$this->session( $this->admin );
+		$GLOBALS['perfconflict_loader_session']['mode'] = 'search';
+		$out = $this->banner();
+		$this->assertStringContainsString( 'Testing: 3 of 5 plugins on (step 2)', $out );
+		$this->assertStringContainsString( 'Still broken', $out );
+		$this->assertStringNotContainsString( 'perfconflict_mark', $out );
+	}
+
+	public function test_manual_banner_is_hidden_from_others_and_makes_no_queries(): void {
+		global $wpdb;
+		$this->session( $this->admin );
+		$GLOBALS['perfconflict_loader_session']['mode'] = 'manual';
+		$this->banner(); // Warm WordPress's own caches (multisite site lookups); the banner adds none of its own.
+		$before = $wpdb->num_queries;
+		$this->banner();
+		$this->assertSame( $before, $wpdb->num_queries );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( '', $this->banner() );
+	}
+
 	public function test_no_banner_for_another_user(): void {
 		$this->session( $this->admin );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );

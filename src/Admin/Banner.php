@@ -58,6 +58,11 @@ final class Banner {
 		$key   = (string) ( $session['step_key'] ?? '' );
 		$url   = admin_url( 'admin-post.php' );
 
+		if ( 'manual' === ( $session['mode'] ?? 'search' ) ) {
+			self::render_manual( $url, $on, $total, $key );
+			return;
+		}
+
 		$broken = array(
 			'answer'   => 'broken',
 			'step_key' => $key,
@@ -80,6 +85,35 @@ final class Banner {
 				<?php
 				self::form( $url, 'perfconflict_answer', __( 'Still broken', 'performant-plugin-conflict-finder' ), 'button-primary', $broken, 'perfconflict_answer' );
 				self::form( $url, 'perfconflict_answer', __( 'Fixed', 'performant-plugin-conflict-finder' ), 'button-primary', $fixed, 'perfconflict_answer' );
+				self::form( $url, 'perfconflict_end', __( 'End test', 'performant-plugin-conflict-finder' ), 'button-secondary', array(), 'perfconflict_end' );
+				?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Print the banner of a test by hand (SPEC F7): no step number, no "Still broken".
+	 *
+	 * @param string $url   The admin-post URL.
+	 * @param int    $on    Plugins switched on.
+	 * @param int    $total All plugins.
+	 * @param string $key   The session's step key.
+	 */
+	private static function render_manual( string $url, int $on, int $total, string $key ): void {
+		?>
+		<div class="notice notice-warning inline perfconflict-banner" role="region" aria-label="<?php esc_attr_e( 'Conflict test', 'performant-plugin-conflict-finder' ); ?>">
+			<p>
+				<strong>
+					<?php
+					/* translators: 1: plugins switched on, 2: all plugins. */
+					echo esc_html( sprintf( __( 'Testing by hand: %1$d of %2$d plugins on', 'performant-plugin-conflict-finder' ), $on, $total ) );
+					?>
+				</strong>
+			</p>
+			<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+				<?php
+				self::form( $url, 'perfconflict_mark', __( 'Fixed', 'performant-plugin-conflict-finder' ), 'button-primary', array( 'step_key' => $key ), 'perfconflict_mark' );
 				self::form( $url, 'perfconflict_end', __( 'End test', 'performant-plugin-conflict-finder' ), 'button-secondary', array(), 'perfconflict_end' );
 				?>
 			</div>

@@ -103,6 +103,7 @@ When an administrator runs a test, the site stores a cookie in that administrato
 
 = 0.2.0 =
 * Test by hand: turn plugins off and on one at a time, press "Fixed", and get a result with a plain-text note to copy.
+* The banner during a test by hand reads "Testing by hand: n of m plugins on", with "Fixed" and "End test".
 
 = 0.1.0 =
 * First release.

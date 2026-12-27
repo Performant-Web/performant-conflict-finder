@@ -15,7 +15,10 @@ const ADMIN_POST: string[] = [
 	'admin_post_perfconflict_end',
 	'admin_post_perfconflict_install',
 	'admin_post_perfconflict_keep_data',
+	'admin_post_perfconflict_manual',
+	'admin_post_perfconflict_mark',
 	'admin_post_perfconflict_start',
+	'admin_post_perfconflict_toggle',
 ];
 
 type Probe = { ajax: string[]; admin_post: string[]; rest: string[]; nonce: string };

@@ -18,12 +18,12 @@ Find which plugin causes a problem on your site. Conflict Finder switches your p
 1. Open Tools → Conflict Finder and start a test.
 2. The plugin switches off half of your optional plugins, for you only.
 3. Look at your site. Choose "Still broken" or "Fixed".
+4. It narrows the list in halves until it names the plugin, or tells you the cause is not a single plugin.
+5. The result comes with a plain-text note you can copy and send to the plugin's author or your host.
 
 **Testing by hand**
 
 Start by hand, or switch from the search, and turn plugins off and on one at a time, with plugins that require each other moving together. When the problem is gone, press "Fixed". The result names a plugin only when exactly one is off. Nothing is saved, and only you are affected.
-4. It narrows the list in halves until it names the plugin, or tells you the cause is not a single plugin.
-5. The result comes with a plain-text note you can copy and send to the plugin's author or your host.
 
 **The loader file**
 

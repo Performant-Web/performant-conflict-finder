@@ -13,6 +13,7 @@ use Performant\ConflictFinder\Admin\Screen;
 use Performant\ConflictFinder\Loader\LoaderFile;
 use Performant\ConflictFinder\Loader\LoaderInstaller;
 use Performant\ConflictFinder\Plugins\Inventory;
+use Performant\ConflictFinder\Report\ManualNote;
 use Performant\ConflictFinder\Report\Note;
 use Performant\ConflictFinder\Session\SessionStore;
 use Performant\ConflictFinder\Tests\Lab\PluginFixtures;
@@ -284,6 +285,63 @@ class ScreenTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'A fatal error ended the test.', $out );
 		$this->assertStringContainsString( 'plugins/perfconflict-fixture-fatal/perfconflict-fixture-fatal.php', $out );
 		$this->assertStringNotContainsString( ABSPATH, $out );
+	}
+
+	public function test_a_v01_result_without_mode_renders_through_note(): void {
+		$record = array(
+			'type'    => 'not_a_plugin',
+			'plugins' => array(),
+			'names'   => array(),
+			'history' => array(),
+			'time'    => time(),
+		);
+		update_option( 'perfconflict_last_result', $record, false );
+		$out = $this->page();
+		$this->assertStringContainsString( Note::summary( $record ), $out );
+		$this->assertStringNotContainsString( 'Toggles (by hand)', $out );
+	}
+
+	public function test_a_manual_one_result_shows_the_summary_and_the_copy_box(): void {
+		$file    = $this->active_fixtures()[0];
+		$toggle  = array(
+			'n'     => 1,
+			'file'  => $file,
+			'to'    => 'off',
+			'moved' => array(),
+		);
+		$session = array(
+			'off'     => array( $file ),
+			'toggles' => array( $toggle ),
+		);
+		update_option( 'perfconflict_last_result', ManualNote::record( $session, Inventory::active() ), false );
+		$out = $this->page();
+		$this->assertStringContainsString( 'With this plugin off the problem was fixed: Fixture: marker 1.0.0.', $out );
+		$this->assertStringContainsString( 'Go to Plugins', $out );
+		$this->assertStringContainsString( 'Toggles (by hand):', $out );
+		$this->assertMatchesRegularExpression( '#<textarea[^>]*id="perfconflict-note"#', $out );
+	}
+
+	public function test_a_manual_fatal_record_shows_the_hint(): void {
+		$file   = 'perfconflict-fixture-fatal/perfconflict-fixture-fatal.php';
+		$toggle = array(
+			'n'     => 1,
+			'file'  => $file,
+			'to'    => 'on',
+			'moved' => array(),
+		);
+		$record = array(
+			'type'    => 'fatal',
+			'mode'    => 'manual',
+			'file'    => 'plugins/' . $file,
+			'plugin'  => 'perfconflict-fixture-fatal',
+			'names'   => array(),
+			'plugins' => array(),
+			'history' => array(),
+			'toggles' => array( $toggle ),
+			'time'    => time(),
+		);
+		update_option( 'perfconflict_last_result', $record, false );
+		$this->assertStringContainsString( 'The last plugin you turned on was perfconflict-fixture-fatal.', $this->page() );
 	}
 
 	public function test_copy_script_is_enqueued_on_this_page_only(): void {

@@ -12,6 +12,7 @@ use Performant\ConflictFinder\Loader\LoaderFile;
 use Performant\ConflictFinder\Loader\LoaderInstaller;
 use Performant\ConflictFinder\Plugins\Dependencies;
 use Performant\ConflictFinder\Plugins\Inventory;
+use Performant\ConflictFinder\Report\ManualNote;
 use Performant\ConflictFinder\Report\Note;
 use Performant\ConflictFinder\Session\SessionStore;
 
@@ -145,6 +146,10 @@ final class Screen {
 		if ( ! is_array( $record ) || ! isset( $record['type'] ) ) {
 			return;
 		}
+		if ( 'manual' === ( $record['mode'] ?? '' ) && 'fatal' !== $record['type'] ) {
+			ManualPanel::result_block( $record );
+			return;
+		}
 		$names = is_array( $record['names'] ?? null ) ? $record['names'] : array();
 		echo '<h2>' . esc_html__( 'Last result', 'performant-plugin-conflict-finder' ) . '</h2>';
 		echo '<p><strong>' . esc_html( Note::summary( $record ) ) . '</strong></p>';
@@ -153,6 +158,10 @@ final class Screen {
 		if ( 'fatal' === $record['type'] ) {
 			/* translators: 1: file relative to wp-content, 2: plugin folder. */
 			echo '<p>' . esc_html( sprintf( __( 'A fatal error ended the test. File: %1$s. Plugin: %2$s.', 'performant-plugin-conflict-finder' ), (string) ( $record['file'] ?? '' ), (string) ( $record['plugin'] ?? '' ) ) ) . '</p>';
+			$hint = ManualNote::fatal_hint( $record );
+			if ( '' !== $hint ) {
+				echo '<p>' . esc_html( $hint ) . '</p>';
+			}
 		}
 		if ( 'culprit' === $record['type'] && ! empty( $record['plugins'][0]['file'] ) ) {
 			echo '<p><a href="' . esc_url( self_admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Go to Plugins', 'performant-plugin-conflict-finder' ) . '</a>';
@@ -164,8 +173,17 @@ final class Screen {
 		}
 		self::steps_table( is_array( $record['history'] ?? null ) ? $record['history'] : array(), array(), $names );
 
+		self::copy_box( Note::text( $record, Note::environment() ) );
+	}
+
+	/**
+	 * The plain-text note in a read-only text area, and the Copy button (shown by the script).
+	 *
+	 * @param string $text The note.
+	 */
+	public static function copy_box( string $text ): void {
 		echo '<p><label for="perfconflict-note"><strong>' . esc_html__( 'Plain-text note for a support request', 'performant-plugin-conflict-finder' ) . '</strong></label><br>';
-		echo '<textarea id="perfconflict-note" readonly rows="10" class="large-text code">' . esc_textarea( Note::text( $record, Note::environment() ) ) . '</textarea></p>';
+		echo '<textarea id="perfconflict-note" readonly rows="10" class="large-text code">' . esc_textarea( $text ) . '</textarea></p>';
 		echo '<p><button type="button" class="button" id="perfconflict-copy" data-target="perfconflict-note" hidden>' . esc_html__( 'Copy', 'performant-plugin-conflict-finder' ) . '</button> ';
 		echo '<span id="perfconflict-copied" aria-live="polite"></span></p>';
 	}
@@ -209,7 +227,7 @@ final class Screen {
 	 *
 	 * @param string $file Plugin file.
 	 */
-	private static function plugin_uri( string $file ): string {
+	public static function plugin_uri( string $file ): string {
 		if ( ! function_exists( 'get_plugins' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}

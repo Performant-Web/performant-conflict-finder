@@ -9,6 +9,8 @@ namespace Performant\ConflictFinder\Admin;
 
 use Performant\ConflictFinder\Manual\ManualSet;
 use Performant\ConflictFinder\Plugins\Inventory;
+use Performant\ConflictFinder\Report\ManualNote;
+use Performant\ConflictFinder\Report\Note;
 
 /**
  * Markup only; it writes nothing, so a page view never changes the stored record (SPEC F7).
@@ -29,6 +31,7 @@ final class ManualPanel {
 		/* translators: 1: plugins on, 2: all plugins. */
 		echo '<h2>' . esc_html( sprintf( __( 'Testing by hand: %1$d of %2$d plugins on', 'performant-plugin-conflict-finder' ), max( 0, $total - count( $off ) ), $total ) ) . '</h2>';
 		self::links();
+		self::marked_result();
 
 		$optional = array_filter(
 			$inventory,
@@ -41,11 +44,60 @@ final class ManualPanel {
 			self::list( $session, $inventory, $off );
 		}
 
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin-right:8px;">';
+		echo '<input type="hidden" name="action" value="perfconflict_mark">';
+		wp_nonce_field( 'perfconflict_mark', '_wpnonce', false );
+		echo '<input type="hidden" name="step_key" value="' . esc_attr( (string) $session['step_key'] ) . '">';
+		submit_button( __( 'Fixed', 'performant-plugin-conflict-finder' ), 'primary', 'perfconflict-mark', false );
+		echo '</form>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;">';
 		echo '<input type="hidden" name="action" value="perfconflict_end">';
 		wp_nonce_field( 'perfconflict_end', '_wpnonce', false );
 		submit_button( __( 'End test', 'performant-plugin-conflict-finder' ), 'secondary', 'perfconflict-end', false );
 		echo '</form>';
+	}
+
+	/**
+	 * The stored by-hand result: its summary, the plugins, Go to Plugins for one, and the Copy box.
+	 *
+	 * @param array<string, mixed> $record The stored record.
+	 */
+	public static function result_block( array $record ): void {
+		echo '<h2>' . esc_html__( 'Last result', 'performant-plugin-conflict-finder' ) . '</h2>';
+		echo '<p><strong>' . esc_html( ManualNote::summary( $record ) ) . '</strong></p>';
+		echo '<p>' . esc_html__( 'Nothing on the site was changed.', 'performant-plugin-conflict-finder' ) . '</p>';
+		if ( 'manual_many' === $record['type'] ) {
+			echo '<ul class="ul-disc">';
+			foreach ( (array) $record['plugins'] as $plugin ) {
+				echo '<li>' . esc_html( trim( $plugin['name'] . ' ' . $plugin['version'] ) ) . '</li>';
+			}
+			echo '</ul>';
+		}
+		if ( 'manual_one' === $record['type'] && ! empty( $record['plugins'][0]['file'] ) ) {
+			echo '<p><a href="' . esc_url( self_admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Go to Plugins', 'performant-plugin-conflict-finder' ) . '</a>';
+			$uri = Screen::plugin_uri( (string) $record['plugins'][0]['file'] );
+			if ( '' !== $uri ) {
+				echo ' | <a href="' . esc_url( $uri ) . '" target="_blank" rel="noopener">' . esc_html__( 'Plugin\'s site', 'performant-plugin-conflict-finder' ) . '</a>';
+			}
+			echo '</p>';
+		}
+		Screen::copy_box( ManualNote::text( $record, Note::environment() ) );
+	}
+
+	/**
+	 * After "Fixed" with the test still on: the stored result, Keep testing (for several plugins) and End test.
+	 * Only on the marked redirect, so Keep testing is a plain link that reloads the panel.
+	 */
+	private static function marked_result(): void {
+		$code   = isset( $_GET['perfconflict_notice'] ) ? sanitize_key( wp_unslash( $_GET['perfconflict_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Picks what to show; nothing is changed.
+		$record = get_option( 'perfconflict_last_result' );
+		if ( 'marked' !== $code || ! is_array( $record ) || 'manual' !== ( $record['mode'] ?? '' ) || ! isset( $record['type'] ) ) {
+			return;
+		}
+		self::result_block( $record );
+		if ( 'manual_many' === $record['type'] ) {
+			echo '<p><a class="button" href="' . esc_url( admin_url( 'tools.php?page=' . Screen::SLUG ) ) . '">' . esc_html__( 'Keep testing', 'performant-plugin-conflict-finder' ) . '</a></p>';
+		}
 	}
 
 	/**

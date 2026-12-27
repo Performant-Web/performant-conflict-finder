@@ -11,6 +11,7 @@ use Performant\ConflictFinder\Checks\Preflight;
 use Performant\ConflictFinder\Manual\ManualSet;
 use Performant\ConflictFinder\Plugins\Dependencies;
 use Performant\ConflictFinder\Plugins\Inventory;
+use Performant\ConflictFinder\Report\ManualNote;
 use Performant\ConflictFinder\Session\Cookie;
 use Performant\ConflictFinder\Session\SessionStore;
 
@@ -20,7 +21,7 @@ use Performant\ConflictFinder\Session\SessionStore;
  */
 final class ManualActions {
 
-	private const ACTIONS = array( 'manual', 'toggle' );
+	private const ACTIONS = array( 'manual', 'toggle', 'mark' );
 
 	/**
 	 * Add the handlers. Never the nopriv hooks.
@@ -123,5 +124,34 @@ final class ManualActions {
 		);
 		SessionStore::add_toggle( $session['token'], $file, $to, $result['moved'] );
 		Actions::finish( 'toggled' );
+	}
+
+	/**
+	 * "Fixed" in a manual test: store the result. One plugin off ends the test; otherwise it stays on.
+	 */
+	public static function handle_mark(): void {
+		Actions::authorize( 'mark' );
+		Preflight::end_tests_if_stale();
+		$session = SessionStore::for_user( get_current_user_id() );
+		if ( null === $session ) {
+			Actions::finish( 'ended' );
+		}
+
+		$step_key = isset( $_POST['step_key'] ) ? sanitize_text_field( wp_unslash( $_POST['step_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in authorize().
+		if ( 'manual' !== $session['mode'] || ! hash_equals( (string) $session['step_key'], $step_key ) ) {
+			Actions::finish( 'old_view' );
+		}
+
+		$inventory = Inventory::active();
+		$current   = ManualSet::prune( $inventory, array_merge( $session['off'], $session['off_network'] ) );
+		$record    = ManualNote::record( array_merge( $session, Actions::off_fields( $current['off'], $inventory ) ), $inventory );
+		update_option( 'perfconflict_last_result', $record, false );
+
+		if ( 'manual_one' === $record['type'] ) {
+			Actions::end_session( $session['token'] );
+			Actions::finish( 'result' );
+		}
+		SessionStore::update( $session['token'], array( 'step_key' => bin2hex( random_bytes( 8 ) ) ) );
+		Actions::finish( 'marked' );
 	}
 }

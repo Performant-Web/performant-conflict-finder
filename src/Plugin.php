@@ -9,6 +9,7 @@ namespace Performant\ConflictFinder;
 
 use Performant\ConflictFinder\Admin\Actions;
 use Performant\ConflictFinder\Admin\Banner;
+use Performant\ConflictFinder\Admin\ManualActions;
 use Performant\ConflictFinder\Admin\Screen;
 use Performant\ConflictFinder\Guard\ActionGuard;
 
@@ -35,6 +36,7 @@ final class Plugin {
 
 		ActionGuard::register();
 		Actions::register();
+		ManualActions::register();
 		Banner::register();
 		Screen::register();
 

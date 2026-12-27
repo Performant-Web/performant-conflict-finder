@@ -306,4 +306,21 @@ class ActionsTest extends WP_UnitTestCase {
 		$this->call_handler( 'end' );
 		$this->assertSame( $before, $this->active_plugins_raw() );
 	}
+
+	public function test_answer_on_a_manual_record_is_refused_and_changes_nothing() {
+		$token  = SessionStore::create(
+			array(
+				'user_id' => $this->admin,
+				'mode'    => 'manual',
+				'off'     => array( self::MARKER ),
+			)
+		);
+		$before = SessionStore::get( $token );
+		$post   = array(
+			'answer'   => 'fixed',
+			'step_key' => $before['step_key'],
+		);
+		$this->assertSame( 'old_answer', $this->notice( $this->call_handler( 'answer', $post ) ) );
+		$this->assertSame( $before, SessionStore::get( $token ) );
+	}
 }

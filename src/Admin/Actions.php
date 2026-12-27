@@ -109,6 +109,9 @@ final class Actions {
 		if ( null === $session ) {
 			self::finish( 'ended' );
 		}
+		if ( 'manual' === $session['mode'] ) {
+			self::finish( 'old_answer' ); // The search is over for this test: nothing here takes an answer (SPEC F7).
+		}
 
 		$answer   = isset( $_POST['answer'] ) ? sanitize_key( wp_unslash( $_POST['answer'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in authorize().
 		$step_key = isset( $_POST['step_key'] ) ? sanitize_text_field( wp_unslash( $_POST['step_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked in authorize().
@@ -180,7 +183,7 @@ final class Actions {
 	 *
 	 * @param string $action The action name without the prefix.
 	 */
-	private static function authorize( string $action ): void {
+	public static function authorize( string $action ): void {
 		if ( ! self::can_test() ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.' ), '', array( 'response' => 403 ) ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Core's own string.
 		}
@@ -193,7 +196,7 @@ final class Actions {
 	 * @param string $code The notice code.
 	 * @return never
 	 */
-	private static function finish( string $code ): void {
+	public static function finish( string $code ): void {
 		wp_safe_redirect( admin_url( 'tools.php?page=performant-plugin-conflict-finder&perfconflict_notice=' . $code ) );
 		exit;
 	}
@@ -222,7 +225,7 @@ final class Actions {
 	 * @param array<string, mixed> $inventory Inventory::active().
 	 * @return array{off: string[], off_network: string[]}
 	 */
-	private static function off_fields( array $off, array $inventory ): array {
+	public static function off_fields( array $off, array $inventory ): array {
 		$fields = array(
 			'off'         => array(),
 			'off_network' => array(),
@@ -248,7 +251,7 @@ final class Actions {
 	 *
 	 * @param string $token The record's token.
 	 */
-	private static function end_session( string $token ): void {
+	public static function end_session( string $token ): void {
 		SessionStore::delete( $token );
 		Cookie::clear();
 	}

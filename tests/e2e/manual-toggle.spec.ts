@@ -1,5 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
-import { MARKER, SCREEN, activateFixtures, endTest, installLoader, removeFixtures, seesMarker } from './utils/conflict-test';
+import { test, expect, type APIResponse, type Page } from '@playwright/test';
+import { MARKER, SCREEN, activateFixtures, endTest, installLoader, removeFixtures, seesMarker, sessionsRaw } from './utils/conflict-test';
 
 // SPEC §12 F7: the panel turns a fixture plugin off and on, and refused requests change nothing.
 const FIXTURES = [ MARKER, 'perfconflict-fixture-base' ];
@@ -22,8 +22,43 @@ async function markerForm( page: Page ): Promise< { nonce: string; stepKey: stri
 	};
 }
 
-async function post( page: Page, data: Record< string, string > ): Promise< void > {
-	await page.request.post( ADMIN_POST, { form: { action: 'perfconflict_toggle', ...data } } );
+/** Send a manual toggle request without following the redirect, so the handler's answer can be read. */
+async function post( page: Page, data: Record< string, string > ): Promise< APIResponse > {
+	return page.request.post( ADMIN_POST, { form: { action: 'perfconflict_toggle', ...data }, maxRedirects: 0 } );
+}
+
+/** The notice code our handler redirected with (Actions::finish), or null when there is none. */
+function noticeOf( response: APIResponse ): string | null {
+	const location = response.headers().location ?? '';
+	return new URL( location, 'http://localhost' ).searchParams.get( 'perfconflict_notice' );
+}
+
+/** How many toggles the stored sessions hold, over every record. Zero when the option is not stored. */
+function toggleCount(): number {
+	const raw = sessionsRaw();
+	if ( 'none' === raw ) {
+		return 0;
+	}
+	const records = Object.values( JSON.parse( raw ) as Record< string, { toggles?: unknown[] } > );
+	return records.reduce( ( sum, record ) => sum + ( record.toggles?.length ?? 0 ), 0 );
+}
+
+/**
+ * A refused request: the handler answers with the expected reason (a notice code, or 403 for a missing
+ * nonce), and neither the list nor the stored toggles change.
+ */
+async function expectRefused( page: Page, what: string, data: Record< string, string >, reason: string ): Promise< void > {
+	const before = await listText( page );
+	const toggles = toggleCount();
+	const response = await post( page, data );
+	if ( '403' === reason ) {
+		expect( response.status(), `${ what }: status` ).toBe( 403 );
+	} else {
+		expect( response.status(), `${ what }: status` ).toBe( 302 );
+		expect( noticeOf( response ), `${ what }: notice` ).toBe( reason );
+	}
+	expect( await listText( page ), what ).toBe( before );
+	expect( toggleCount(), `${ what }: stored toggles` ).toBe( toggles );
 }
 
 test.describe( 'Manual toggle', () => {
@@ -37,25 +72,27 @@ test.describe( 'Manual toggle', () => {
 		await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Start by hand' } ).click() ] );
 		await expect( page.getByRole( 'heading', { name: /^Testing by hand: \d+ of \d+ plugins on/ } ) ).toBeVisible();
 		expect( await seesMarker( page ) ).toBe( true );
+		const toggles = toggleCount();
 
+		// The control: an accepted toggle is shown as one, and adds one stored toggle.
 		await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Turn off Fixture: marker' } ).click() ] );
 		await expect( page.getByText( 'Turned off: Fixture: marker.' ) ).toBeVisible();
+		await expect( page ).toHaveURL( /perfconflict_notice=toggled/ );
+		expect( toggleCount() ).toBe( toggles + 1 );
 		expect( await seesMarker( page ) ).toBe( false );
 
 		const stale = await markerForm( page ); // Key of the current view, used again after the next toggle.
 		await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Turn on Fixture: marker' } ).click() ] );
+		await expect( page ).toHaveURL( /perfconflict_notice=toggled/ );
+		expect( toggleCount() ).toBe( toggles + 2 );
 		expect( await seesMarker( page ) ).toBe( true );
 
+		// Each refusal must come from our handler, for the reason expected, and change nothing.
 		const fresh = await markerForm( page );
-		const before = await listText( page );
-		await post( page, { _wpnonce: fresh.nonce, plugin: 'nobody/nobody.php', to: 'off', step_key: fresh.stepKey } );
-		expect( await listText( page ), 'an unknown identifier' ).toBe( before );
-		await post( page, { _wpnonce: fresh.nonce, plugin: OURS, to: 'off', step_key: fresh.stepKey } );
-		expect( await listText( page ), 'a kept-on plugin' ).toBe( before );
-		await post( page, { _wpnonce: stale.nonce, plugin: MARKER_FILE, to: 'off', step_key: stale.stepKey } );
-		expect( await listText( page ), 'a repeated request' ).toBe( before );
-		await post( page, { plugin: MARKER_FILE, to: 'off', step_key: fresh.stepKey } );
-		expect( await listText( page ), 'no nonce' ).toBe( before );
+		await expectRefused( page, 'an unknown identifier', { _wpnonce: fresh.nonce, plugin: 'nobody/nobody.php', to: 'off', step_key: fresh.stepKey }, 'unknown_plugin' );
+		await expectRefused( page, 'a kept-on plugin', { _wpnonce: fresh.nonce, plugin: OURS, to: 'off', step_key: fresh.stepKey }, 'kept_on' );
+		await expectRefused( page, 'a repeated request', { _wpnonce: stale.nonce, plugin: MARKER_FILE, to: 'off', step_key: stale.stepKey }, 'old_view' );
+		await expectRefused( page, 'no nonce', { plugin: MARKER_FILE, to: 'off', step_key: fresh.stepKey }, '403' );
 		expect( await seesMarker( page ) ).toBe( true );
 
 		await endTest( page );

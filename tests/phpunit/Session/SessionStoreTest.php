@@ -44,9 +44,11 @@ class SessionStoreTest extends WP_UnitTestCase {
 		$record = SessionStore::get( $token );
 
 		$this->assertSame(
-			array( 'token', 'user_id', 'blog_id', 'expires', 'kept', 'units', 'answers', 'step', 'step_key', 'off', 'off_network', 'history' ),
+			array( 'token', 'user_id', 'blog_id', 'expires', 'kept', 'units', 'answers', 'step', 'step_key', 'off', 'off_network', 'history', 'mode', 'toggles' ),
 			array_keys( $record )
 		);
+		$this->assertSame( 'search', $record['mode'] );
+		$this->assertSame( array(), $record['toggles'] );
 		$this->assertSame( $token, $record['token'] );
 		$this->assertSame( 7, $record['user_id'] );
 		$this->assertSame( 1, $record['blog_id'] );
@@ -166,5 +168,66 @@ class SessionStoreTest extends WP_UnitTestCase {
 		$before = $wpdb->num_queries;
 		SessionStore::get( $token );
 		$this->assertSame( 1, $wpdb->num_queries - $before );
+	}
+
+	/**
+	 * A record stored before v0.2 has no mode or toggles. It reads as a search, and nothing is rewritten.
+	 */
+	public function test_a_v01_record_without_mode_or_toggles_reads_as_search_and_is_not_rewritten() {
+		$token = str_repeat( 'c', 32 );
+		$v01   = array(
+			'token'       => $token,
+			'user_id'     => 7,
+			'blog_id'     => 1,
+			'expires'     => time() + HOUR_IN_SECONDS,
+			'kept'        => array( 'a/a.php' ),
+			'units'       => array(),
+			'answers'     => array(),
+			'step'        => 0,
+			'step_key'    => str_repeat( 'd', 16 ),
+			'off'         => array(),
+			'off_network' => array(),
+			'history'     => array(),
+		);
+		update_option( self::OPTION, array( $token => $v01 ), false );
+
+		$record = SessionStore::get( $token );
+		$this->assertSame( 'search', $record['mode'] );
+		$this->assertSame( array(), $record['toggles'] );
+		$this->assertSame( 'search', SessionStore::for_user( 7 )['mode'] );
+		$this->assertSame( array( $token => $v01 ), get_option( self::OPTION ) );
+	}
+
+	public function test_add_toggle_keeps_the_last_100_numbered_from_2_to_101() {
+		$token = SessionStore::create( $this->record_for( 7 ) );
+		for ( $i = 1; $i <= 101; $i++ ) {
+			$this->assertTrue( SessionStore::add_toggle( $token, "a/p{$i}.php", 'off', array( "a/p{$i}.php", 'b/q.php' ) ) );
+		}
+		$toggles = SessionStore::get( $token )['toggles'];
+
+		$this->assertCount( 100, $toggles );
+		$this->assertSame( range( 2, 101 ), array_column( $toggles, 'n' ) );
+		$this->assertSame( 'a/p2.php', $toggles[0]['file'] );
+		$this->assertSame( array( 'a/p101.php', 'b/q.php' ), $toggles[99]['moved'] );
+	}
+
+	public function test_add_toggle_refuses_a_bad_direction_an_expired_record_or_a_missing_token_and_writes_nothing() {
+		$token = SessionStore::create( $this->record_for( 7 ) );
+		$this->assertFalse( SessionStore::add_toggle( $token, 'a/a.php', 'maybe', array( 'a/a.php' ) ) );
+
+		SessionStore::update( $token, array( 'expires' => time() - 1 ) );
+		$before = get_option( self::OPTION );
+
+		$this->assertFalse( SessionStore::add_toggle( $token, 'a/a.php', 'off', array( 'a/a.php' ) ) );
+		$this->assertFalse( SessionStore::add_toggle( str_repeat( 'e', 32 ), 'a/a.php', 'off', array( 'a/a.php' ) ) );
+		$this->assertSame( $before, get_option( self::OPTION ) );
+	}
+
+	public function test_update_refuses_a_mode_other_than_search_or_manual() {
+		$token = SessionStore::create( $this->record_for( 7 ) );
+		$this->assertTrue( SessionStore::update( $token, array( 'mode' => 'manual' ) ) );
+		$this->assertTrue( SessionStore::update( $token, array( 'mode' => 'by hand' ) ) );
+
+		$this->assertSame( 'manual', SessionStore::get( $token )['mode'] );
 	}
 }

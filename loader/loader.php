@@ -281,6 +281,9 @@ if ( ! function_exists( 'perfconflict_loader_shutdown' ) ) {
 				'plugin'  => $plugin,
 				'time'    => time(),
 				'history' => (array) $session['history'],
+				// The session is gone now; these are the only copy of the last manual toggle (SPEC F7's hint).
+				'mode'    => isset( $session['mode'] ) ? (string) $session['mode'] : 'search',
+				'toggles' => isset( $session['toggles'] ) ? (array) $session['toggles'] : array(),
 			),
 			false
 		);

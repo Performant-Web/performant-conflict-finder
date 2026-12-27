@@ -124,7 +124,6 @@ All of it free (STANDARDS.md §2). No trialware.
 
 **Not doing (v1), and why:**
 - Switching the theme: theme settings (customizer values) are stored per theme, and a wrong switch reads as lost data (P4). A later version would be a separate decision.
-- Turning plugins on or off one by one by hand: a later row; the search covers the common case.
 - Testing pairs of plugins automatically: v0.1 says plainly when two are needed and lists the candidates.
 - Fixing the conflict, or changing the saved list of active plugins for the owner: the owner does that on the Plugins screen after the test.
 - Site Health checks, PHP info, file checks: WordPress core does these.
@@ -233,7 +232,7 @@ v1 is done when every box is checked. "The tester" is a user with `activate_plug
 | 18 | `Admin\ManualActions` | `admin-post` handlers `perfconflict_manual`, `perfconflict_toggle`, `perfconflict_mark`, each with capability, nonce and one-use check | 5, 16 |
 | 19 | `Report\ManualNote` | Builds the plain-text result of F8 (CORE C8 rules) | 16 |
 
-CORE components: no new ones. The loader (3) is unchanged: a manual set is stored in the session like a step's set.
+CORE components: no new ones. The loader (3) is unchanged: a manual set is stored in the session like a step's set, and its fatal record also keeps the session's `mode` and `toggles` (F7's hint).
 
 CORE components used: C1 bootstrap, C3 admin UI kit, C8 copy diagnostics, C12 lifecycle. Not used: C5, C6, C7, C11 (no job runner, no log, no outside call, no licence).
 

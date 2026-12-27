@@ -318,7 +318,8 @@ check_budget() {
 			echo "$rows" | awk -F, "NR > 1 { s += \$2 } END { print s + 0 }"
 		}
 		lower() { a=$(queries); b=$(queries); [ "$a" -le "$b" ] && echo "$a" || echo "$b"; }
-		hooks() { w profile hook --all --spotlight --fields=callback,location,query_count --format=csv >&2; }
+		# Diagnostics only (budget.log): a failing profile call must not fail the step under set -e.
+		hooks() { w profile hook --all --spotlight --fields=callback,location,query_count --format=csv >&2 || true; }
 		# Action Scheduler runs its migration on wp_loaded while this flag is not
 		# complete, so each side is settled first; the flag goes back on exit.
 		as=action_scheduler_migration_status

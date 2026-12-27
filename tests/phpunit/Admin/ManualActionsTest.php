@@ -277,4 +277,65 @@ class ManualActionsTest extends WP_UnitTestCase {
 		$this->call_handler( 'toggle', $post );
 		$this->assertSame( array( self::MARKER ), $this->session()['off'] );
 	}
+
+	private function mark_post( array $session ): array {
+		return array( 'step_key' => $session['step_key'] );
+	}
+
+	private function turn_off( array $files ): array {
+		$session = $this->manual_session();
+		foreach ( $files as $file ) {
+			$session = $this->session();
+			$this->assertSame( 'toggled', $this->notice( $this->call_handler( 'toggle', $this->toggle_post( $session, $file, 'off' ) ) ) );
+		}
+		return $this->session();
+	}
+
+	public function test_fixed_with_one_plugin_off_stores_manual_one_and_ends_the_test() {
+		$session = $this->turn_off( array( self::MARKER ) );
+		$this->assertSame( 'result', $this->notice( $this->call_handler( 'mark', $this->mark_post( $session ) ) ) );
+		$record = get_option( 'perfconflict_last_result' );
+		$this->assertSame( 'manual_one', $record['type'] );
+		$this->assertSame( 'manual', $record['mode'] );
+		$this->assertSame( self::MARKER, $record['plugins'][0]['file'] );
+		$this->assertNull( $this->session() );
+	}
+
+	public function test_fixed_with_several_off_keeps_the_test_and_rotates_the_key() {
+		$session = $this->turn_off( array( self::BASE ) ); // The add-on moves with the base.
+		$this->assertSame( 'marked', $this->notice( $this->call_handler( 'mark', $this->mark_post( $session ) ) ) );
+		$this->assertSame( 'manual_many', get_option( 'perfconflict_last_result' )['type'] );
+		$after = $this->session();
+		$this->assertNotNull( $after );
+		$this->assertNotSame( $session['step_key'], $after['step_key'] );
+	}
+
+	public function test_fixed_with_none_off_keeps_the_test() {
+		$session = $this->manual_session();
+		$this->assertSame( 'marked', $this->notice( $this->call_handler( 'mark', $this->mark_post( $session ) ) ) );
+		$this->assertSame( 'manual_none', get_option( 'perfconflict_last_result' )['type'] );
+		$this->assertNotNull( $this->session() );
+	}
+
+	public function test_mark_is_refused_for_the_wrong_people_and_requests_and_changes_nothing() {
+		$session = $this->manual_session();
+		foreach ( array( 'editor', 'subscriber' ) as $role ) {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+			$this->assertSame( 'die:403', $this->call_handler( 'mark', $this->mark_post( $session ) ), $role );
+		}
+		wp_set_current_user( $this->admin );
+		$this->assertSame( 'die:403', $this->call_handler( 'mark', $this->mark_post( $session ), false ) );
+		$this->assertSame( 'old_view', $this->notice( $this->call_handler( 'mark', array( 'step_key' => 'stale' ) ) ) );
+		$this->assertSame( $session, $this->session() );
+		$this->assertFalse( get_option( 'perfconflict_last_result' ) );
+	}
+
+	public function test_mark_on_a_search_or_without_a_test_changes_nothing() {
+		$this->assertSame( 'ended', $this->notice( $this->call_handler( 'mark', array( 'step_key' => 'x' ) ) ) );
+		$token   = SessionStore::create( array( 'user_id' => $this->admin ) );
+		$session = SessionStore::get( $token );
+		$this->assertSame( 'old_view', $this->notice( $this->call_handler( 'mark', $this->mark_post( $session ) ) ) );
+		$this->assertSame( $session, SessionStore::get( $token ) );
+		$this->assertFalse( get_option( 'perfconflict_last_result' ) );
+	}
 }

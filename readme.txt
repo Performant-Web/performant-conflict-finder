@@ -18,6 +18,10 @@ Find which plugin causes a problem on your site. Conflict Finder switches your p
 1. Open Tools → Conflict Finder and start a test.
 2. The plugin switches off half of your optional plugins, for you only.
 3. Look at your site. Choose "Still broken" or "Fixed".
+
+**Testing by hand**
+
+Start by hand, or switch from the search, and turn plugins off and on one at a time, with plugins that require each other moving together. When the problem is gone, press "Fixed". The result names a plugin only when exactly one is off. Nothing is saved, and only you are affected.
 4. It narrows the list in halves until it names the plugin, or tells you the cause is not a single plugin.
 5. The result comes with a plain-text note you can copy and send to the plugin's author or your host.
 
@@ -71,6 +75,10 @@ You may see one of these messages:
 * "The loader is out of date." Press "Update the loader" on Tools → Conflict Finder to replace it.
 * "Not safe to test: updates pending". Finish the plugin updates or database upgrade first.
 
+= Can I turn plugins off one at a time myself? =
+
+Yes. On Tools → Conflict Finder choose "Start by hand", or "Switch to manual" during a search. Turn plugins off and on in the list, check your site, and press "Fixed" when the problem is gone. If exactly one plugin is off, the result names it and the test ends. If several are off, the cause is one of them or a combination, so none is named, and you can keep testing or end the test.
+
 = Does it work with page caches and CDNs? =
 
 Every test request is sent with `Cache-Control: no-store` and defines `DONOTCACHEPAGE`, so page-cache plugins serve no stored copy and store none. A CDN that ignores both can still serve a stored page, so exclude the pages you check from the CDN, or bypass it while you test.
@@ -92,6 +100,9 @@ None.
 When an administrator runs a test, the site stores a cookie in that administrator's browser and a record holding their user ID. Both are removed when the test ends, and after one hour at the latest. Visitors are not affected. Nothing is sent to any other site.
 
 == Changelog ==
+
+= 0.2.0 =
+* Test by hand: turn plugins off and on one at a time, press "Fixed", and get a result with a plain-text note to copy.
 
 = 0.1.0 =
 * First release.

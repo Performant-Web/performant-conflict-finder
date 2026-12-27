@@ -60,4 +60,15 @@ test.describe( 'Manual toggle', () => {
 
 		await endTest( page );
 	} );
+
+	test( 'Fixed with the marker off names it and offers the note', async ( { page } ) => {
+		await installLoader( page );
+		await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Start by hand' } ).click() ] );
+		await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Turn off Fixture: marker' } ).click() ] );
+		await Promise.all( [ page.waitForNavigation(), page.locator( '#perfconflict-mark' ).click() ] );
+		await expect( page.locator( 'strong', { hasText: /With this plugin off the problem was fixed: Fixture: marker/ } ) ).toBeVisible();
+		const note = await page.locator( '#perfconflict-note' ).inputValue();
+		expect( note ).toContain( 'Fixture: marker' );
+		expect( note ).toContain( 'Toggles (by hand)' );
+	} );
 } );

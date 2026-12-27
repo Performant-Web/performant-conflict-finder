@@ -13,29 +13,46 @@ const ACTIONS = [ 'perfconflict_manual', 'perfconflict_toggle', 'perfconflict_ma
 const PASSWORD = 'perfconflict-perm-pass';
 const ACCOUNTS = [ { login: 'perfconflict_perm_editor', role: 'editor' }, { login: 'perfconflict_perm_subscriber', role: 'subscriber' }, { login: 'perfconflict_perm_siteadmin', role: 'administrator' } ];
 
+type Refusal = ( response: APIResponse ) => boolean;
+
+/** A logged-in user who may not test, or who sends no nonce: Actions::authorize() and check_admin_referer() both answer 403. */
+const FORBIDDEN: Refusal = ( response ) => response.status() === 403;
+
+/** A visitor: there is no nopriv hook, so admin-post.php either answers 4xx or redirects to the login page. */
+const LOGGED_OUT: Refusal = ( response ) => {
+	const status = response.status();
+	if ( status >= 300 && status < 400 ) {
+		return ( response.headers().location ?? '' ).includes( 'wp-login.php' );
+	}
+	return status >= 400 && status < 500;
+};
+
 async function loggedIn( browser: Browser, login: string ): Promise< BrowserContext > {
 	const context = await browser.newContext( { storageState: { cookies: [], origins: [] } } );
 	await submitLoginForm( await context.newPage(), login, PASSWORD );
 	return context;
 }
 
-/** Whether a response is a refusal: an error status, or a redirect to the login page. */
-function refused( response: APIResponse ): boolean {
-	const status = response.status();
-	if ( status >= 300 && status < 400 ) {
-		return ( response.headers().location ?? '' ).includes( 'wp-login.php' );
-	}
-	return status >= 400;
-}
-
-/** Send each manual action with the form's nonce and step key (when a user could have them) and check each is refused. */
-async function expectRefused( context: BrowserContext, who: string, fields: Record< string, string > ): Promise< void > {
+/** Send each manual action with the given fields and check each one gets the expected refusal, and changes nothing. */
+async function expectRefused( context: BrowserContext, who: string, fields: Record< string, string >, refusal: Refusal ): Promise< void > {
 	const before = sessionsRaw();
 	for ( const action of ACTIONS ) {
 		const response = await context.request.post( ADMIN_POST, { form: { action, plugin: MARKER_FILE, to: 'off', ...fields }, maxRedirects: 0 } );
-		expect( refused( response ), `${ who }: ${ action } was refused (status ${ response.status() })` ).toBe( true );
+		expect( refusal( response ), `${ who }: ${ action } was refused (status ${ response.status() })` ).toBe( true );
 		expect( sessionsRaw(), `${ who }: ${ action } left the sessions as they were` ).toBe( before );
 	}
+}
+
+/**
+ * The control: the administrator's own request, with the panel's nonce and step key, is not refused.
+ * Without it, a refusal could come from a broken request rather than from the permission check.
+ */
+async function expectAccepted( context: BrowserContext, fields: Record< string, string > ): Promise< void > {
+	const before = sessionsRaw();
+	const response = await context.request.post( ADMIN_POST, { form: { action: 'perfconflict_toggle', plugin: MARKER_FILE, to: 'off', ...fields }, maxRedirects: 0 } );
+	expect( response.status(), 'the control request is redirected back to the screen' ).toBe( 302 );
+	expect( response.headers().location ?? '', 'the control request reports the toggle' ).toContain( 'perfconflict_notice=toggled' );
+	expect( sessionsRaw(), 'the control request changed the sessions' ).not.toBe( before );
 }
 
 async function formFields( page: Page ): Promise< Record< string, string > > {
@@ -63,29 +80,32 @@ test.describe( 'Manual test permissions', () => {
 		removeFixtures( FIXTURES );
 	} );
 
-	test( 'editor, subscriber, visitor and an administrator without a nonce are refused', async ( { browser, page } ) => {
+	test( 'editor, subscriber and an administrator without a nonce get 403; a visitor is refused; the administrator with the nonce is accepted', async ( { browser, page } ) => {
 		await startByHand( page ); // A running test, so a toggle or a mark has something to change if it got through.
 		const fields = await formFields( page );
-		await expectRefused( page.context(), 'the administrator without a nonce', { step_key: fields.step_key } );
+		await expectRefused( page.context(), 'the administrator without a nonce', { step_key: fields.step_key }, FORBIDDEN );
 
 		for ( const { login, role } of ACCOUNTS.slice( 0, 2 ) ) {
 			const context = await loggedIn( browser, login );
-			await expectRefused( context, `the ${ role }, with the administrator's nonce`, fields );
+			await expectRefused( context, `the ${ role }, with the administrator's nonce`, fields, FORBIDDEN );
 			await context.close();
 		}
 		const visitor = await browser.newContext( { storageState: { cookies: [], origins: [] } } );
-		await expectRefused( visitor, 'the visitor', fields );
+		await expectRefused( visitor, 'the visitor', fields, LOGGED_OUT );
 		await visitor.close();
 
+		await expectAccepted( page.context(), fields );
 		await endTest( page );
 	} );
 
-	test( 'a site administrator who is not a super administrator is refused (multisite only)', async ( { browser, page } ) => {
+	// Runs only on a multisite tests site. CI's Playwright run is single-site, so this case does not run on
+	// any PR; the multisite PHPUnit run proves the same refusal (ManualActionsTest, site administrator case).
+	test( 'a site administrator who is not a super administrator gets 403 (multisite only)', async ( { browser, page } ) => {
 		test.skip( ! isMultisite(), 'Only a network has site administrators who are not super administrators.' );
 		await startByHand( page );
 		const fields = await formFields( page );
 		const context = await loggedIn( browser, ACCOUNTS[ 2 ].login );
-		await expectRefused( context, 'the site administrator', fields );
+		await expectRefused( context, 'the site administrator', fields, FORBIDDEN );
 		await context.close();
 		await endTest( page );
 	} );

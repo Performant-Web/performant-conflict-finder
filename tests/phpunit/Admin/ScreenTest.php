@@ -134,6 +134,37 @@ class ScreenTest extends WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '/<input[^>]*disabled[^>]*>/', $out );
 	}
 
+	public function test_start_by_hand_is_disabled_with_the_reason_when_an_update_is_pending(): void {
+		$this->install_loader();
+		set_site_transient( 'update_plugins', (object) array( 'response' => array( 'x/x.php' => (object) array() ) ) );
+		$out = $this->page();
+		$this->assertMatchesRegularExpression( '/<input[^>]*value="Start by hand"[^>]*disabled|<input[^>]*disabled[^>]*value="Start by hand"/', $out );
+		$this->assertGreaterThanOrEqual( 2, substr_count( $out, 'A plugin update is waiting' ), 'in the list and beside the button' );
+	}
+
+	public function test_start_by_hand_is_enabled_when_nothing_blocks_it(): void {
+		$this->install_loader();
+		$out = $this->page();
+		$this->assertStringContainsString( 'value="perfconflict_manual"', $out );
+		$this->assertDoesNotMatchRegularExpression( '/<input[^>]*value="Start by hand"[^>]*disabled/', $out );
+		$this->assertStringNotContainsString( 'name="keep_on[]" value="x"', $out );
+	}
+
+	public function test_the_search_view_says_it_cannot_be_resumed_before_switch_to_manual(): void {
+		$this->active_fixtures();
+		SessionStore::create(
+			array(
+				'user_id' => get_current_user_id(),
+				'blog_id' => get_current_blog_id(),
+				'step'    => 1,
+			)
+		);
+		$out  = $this->page();
+		$line = strpos( $out, 'After switching, the automatic search can&#039;t be resumed. To search again, end the test and start a new one.' );
+		$this->assertNotFalse( $line );
+		$this->assertGreaterThan( $line, strpos( $out, 'Switch to manual' ) );
+	}
+
 	public function test_keep_on_groups_units_and_leaves_us_out(): void {
 		$this->install_loader();
 		PluginFixtures::install( 'perfconflict-fixture-base', 'perfconflict-fixture-addon' );
@@ -154,7 +185,8 @@ class ScreenTest extends WP_UnitTestCase {
 		foreach ( array( 'perfconflict_start', 'perfconflict_keep_data' ) as $action ) {
 			$this->assertStringContainsString( 'name="action" value="' . $action . '"', $out );
 		}
-		$this->assertSame( 2, substr_count( $out, 'name="_wpnonce"' ) );
+		$this->assertSame( 3, substr_count( $out, 'name="_wpnonce"' ), 'start, manual and keep data' );
+		$this->assertStringContainsString( 'name="action" value="perfconflict_manual"', $out );
 	}
 
 	public function test_page_stays_within_the_query_budget(): void {
@@ -200,7 +232,7 @@ class ScreenTest extends WP_UnitTestCase {
 		$key = SessionStore::get( $token )['step_key'];
 		$this->assertSame( 2, substr_count( $out, 'name="step_key" value="' . $key . '"' ) );
 		$this->assertSame( 1, substr_count( $out, 'name="answer" value="fixed"' ) );
-		$this->assertSame( 3, substr_count( $out, 'name="_wpnonce"' ) );
+		$this->assertSame( 4, substr_count( $out, 'name="_wpnonce"' ), 'two answers, end and switch' );
 		$this->assertSame( 2, substr_count( $out, '<tr>' ), 'header row and one step' );
 		$this->assertStringContainsString( 'Open the site', $out );
 	}

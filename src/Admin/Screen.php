@@ -80,7 +80,11 @@ final class Screen {
 
 		$session = SessionStore::for_user( get_current_user_id() );
 		if ( null !== $session ) {
-			self::step_view( $session );
+			if ( 'manual' === $session['mode'] ) {
+				ManualPanel::render( $session );
+			} else {
+				self::step_view( $session );
+			}
 			echo '</div>';
 			return;
 		}
@@ -91,6 +95,7 @@ final class Screen {
 		$reasons = Preflight::reasons();
 		self::reasons_list( $reasons );
 		self::start_form( $reasons );
+		ManualPanel::start_form( $reasons );
 		self::keep_data_form();
 		echo '</div>';
 	}
@@ -128,6 +133,7 @@ final class Screen {
 		self::form_open( 'end', 'display:inline-block;' );
 		submit_button( __( 'End test', 'performant-plugin-conflict-finder' ), 'secondary', 'perfconflict-end', false );
 		echo '</form>';
+		ManualPanel::switch_form();
 		self::steps_table( $session['history'], $inventory );
 	}
 
@@ -227,10 +233,14 @@ final class Screen {
 			'old_answer'      => __( 'That answer was for an earlier step, so it was not used.', 'performant-plugin-conflict-finder' ),
 			'keep_data_saved' => __( 'Saved.', 'performant-plugin-conflict-finder' ),
 		);
-		if ( ! isset( $text[ $code ] ) ) {
+		if ( '' === $code ) {
 			return;
 		}
-		echo '<div class="notice notice-info"><p>' . esc_html( $text[ $code ] ) . '</p>';
+		$message = $text[ $code ] ?? ManualPanel::notice_text( $code, SessionStore::for_user( get_current_user_id() ) );
+		if ( '' === $message ) {
+			return;
+		}
+		echo '<div class="notice notice-info"><p>' . esc_html( $message ) . '</p>';
 		if ( 'not_writable' === $code ) {
 			echo '<p><textarea readonly rows="8" class="large-text code">' . esc_textarea( LoaderFile::contents() ) . '</textarea></p>';
 			/* translators: %s: file path. */

@@ -76,3 +76,27 @@ export async function seesMarker( page: Page ): Promise< boolean > {
 export function readOption( name: string ): unknown {
 	return JSON.parse( testsCli( `wp option get ${ name } --format=json --skip-plugins --skip-themes` ) );
 }
+
+/** Start a test by hand from the screen, as a tester would. */
+export async function startByHand( page: Page ): Promise< void > {
+	await installLoader( page );
+	await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Start by hand' } ).click() ] );
+	await expect( page.getByRole( 'heading', { name: /^Testing by hand: \d+ of \d+ plugins on/ } ) ).toBeVisible();
+}
+
+/** Turn a plugin off or on in a manual test, by its name on the panel (for example "Fixture: marker"). */
+export async function toggle( page: Page, name: string, to: 'off' | 'on' ): Promise< void > {
+	await page.goto( SCREEN );
+	const label = `Turn ${ to } ${ name }`;
+	await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: label } ).click() ] );
+}
+
+/** The stored sessions option as one string (or "none" when it is not stored), read with plugins skipped. */
+export function sessionsRaw(): string {
+	return testsCli( 'wp option get perfconflict_sessions --format=json --skip-plugins --skip-themes || echo none' ).trim();
+}
+
+/** Whether the tests site is a multisite network. */
+export function isMultisite(): boolean {
+	return testsCli( 'wp eval "echo (int) is_multisite();" --skip-plugins --skip-themes' ).trim() === '1';
+}

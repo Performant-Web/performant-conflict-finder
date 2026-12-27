@@ -37,7 +37,7 @@ class ManualSetTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Lab-like shapes: a chain, a diamond.
+	 * Lab-like shapes: a chain, a diamond, and an orphan whose required slug is not installed.
 	 *
 	 * @return array<string, array<string, array<string, mixed>>>
 	 */
@@ -45,6 +45,7 @@ class ManualSetTest extends WP_UnitTestCase {
 		return array(
 			'chain'   => $this->inventory( 'a/a.php', 'b/b.php>a', 'c/c.php>b' ),
 			'diamond' => $this->inventory( 'top/top.php', 'l/l.php>top', 'r/r.php>top', 'bot/bot.php>l,r' ),
+			'orphan'  => $this->inventory( 'o/o.php>gone', 'p/p.php>o' ),
 		);
 	}
 
@@ -54,19 +55,43 @@ class ManualSetTest extends WP_UnitTestCase {
 	public function test_toggles_keep_dependencies_together_and_round_trip(): void {
 		foreach ( $this->shapes() as $inventory ) {
 			foreach ( array_keys( $inventory ) as $file ) {
-				$off = ManualSet::toggle( $inventory, array(), array(), $file, 'off' );
-				$this->assertSame( '', $off['error'] );
-				$this->assert_closed( $inventory, $off['off'] );
-
-				$on = ManualSet::toggle( $inventory, array(), $off['off'], $file, 'on' );
-				$this->assertSame( '', $on['error'] );
-				$this->assert_closed( $inventory, $on['off'] );
-				// Turning on pulls only requirements, so the set returns to the start only when nothing required this plugin.
-				if ( array() === $off['moved'] ) {
-					$this->assertSame( array(), $on['off'] );
-				}
+				$this->assert_round_trip( $inventory, $file );
 			}
 		}
+	}
+
+	/**
+	 * Turning a plugin off, then turning on it and each plugin in its moved list, returns the starting set (SPEC §12).
+	 * The planner's reading: On pulls in requirements only, so the tester brings each moved plugin back by hand.
+	 * A plugin whose required slug is not installed cannot be turned on; that refusal is asserted instead.
+	 *
+	 * @param array<string, array<string, mixed>> $inventory Inventory.
+	 * @param string                              $file      Plugin to turn off and back on.
+	 */
+	private function assert_round_trip( array $inventory, string $file ): void {
+		$off = ManualSet::toggle( $inventory, array(), array(), $file, 'off' );
+		$this->assertSame( '', $off['error'] );
+		$this->assert_closed( $inventory, $off['off'] );
+
+		$on = ManualSet::toggle( $inventory, array(), $off['off'], $file, 'on' );
+		if ( 'missing_requirement' === $on['error'] ) {
+			$this->assertSame( $off['off'], $on['off'], "$file: a refused On keeps the set" );
+			return;
+		}
+		$this->assertSame( '', $on['error'], "$file: turning on" );
+		$this->assert_closed( $inventory, $on['off'] );
+
+		$current = $on['off'];
+		foreach ( $off['moved'] as $member ) {
+			if ( ! in_array( $member, $current, true ) ) {
+				continue; // An earlier On already pulled it back.
+			}
+			$step = ManualSet::toggle( $inventory, array(), $current, $member, 'on' );
+			$this->assertSame( '', $step['error'], "$member: turning on after $file" );
+			$this->assert_closed( $inventory, $step['off'] );
+			$current = $step['off'];
+		}
+		$this->assertSame( array(), $current, "$file: off then on did not return the starting set" );
 	}
 
 	/**
@@ -138,9 +163,9 @@ class ManualSetTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A kept plugin's required plugins are kept too, so a group holding a kept dependent cannot go off.
+	 * The kept list covers the whole group, so turning off its bottom plugin is refused as kept.
 	 */
-	public function test_group_with_a_kept_dependent_cannot_go_off(): void {
+	public function test_kept_on_bottom_plugin_cannot_go_off(): void {
 		$inventory = $this->shapes()['chain'];
 		$result    = ManualSet::toggle( $inventory, array( 'a/a.php', 'b/b.php', 'c/c.php' ), array(), 'a/a.php', 'off' );
 		$this->assertSame( 'kept', $result['error'] );

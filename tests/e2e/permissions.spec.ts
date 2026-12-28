@@ -11,10 +11,11 @@ const LOADER = 'wp-content/mu-plugins/performant-plugin-conflict-finder-loader.p
 const ADMIN_POST = '/wp-admin/admin-post.php';
 const ACTIONS = [ 'install', 'start', 'answer', 'end', 'keep_data' ];
 const PASSWORD = 'perfconflict-v1-perm-pass';
-// Test-only accounts on the throwaway tests site, made and deleted by this spec.
-const EDITOR = 'perfconflict_v1_editor';
-const SUBSCRIBER = 'perfconflict_v1_subscriber';
-const SITE_ADMIN = 'perfconflict_v1_siteadmin';
+// Test-only accounts on the throwaway tests site, made and deleted by this spec. Logins are lowercase letters and digits
+// only: on a network, wp user create refuses anything else (no underscores).
+const EDITOR = 'perfconflictv1editor';
+const SUBSCRIBER = 'perfconflictv1subscriber';
+const SITE_ADMIN = 'perfconflictv1siteadmin';
 const ACCOUNTS = [ { login: EDITOR, role: 'editor' }, { login: SUBSCRIBER, role: 'subscriber' }, { login: SITE_ADMIN, role: 'administrator' } ];
 
 type Refusal = ( response: APIResponse ) => boolean;

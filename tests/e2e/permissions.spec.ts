@@ -126,9 +126,9 @@ test.describe( 'Permissions of the v0.1 actions', () => {
 		await endTest( page );
 	} );
 
-	// Runs only on a multisite tests site. CI's Playwright run is single-site, so this case does not run on
-	// any PR; the multisite PHPUnit run proves the same refusal (ActionsTest, site administrator case).
-	test( 'a site administrator who is not a super administrator gets 403 (multisite only)', async ( { browser, page } ) => {
+	// Runs only on a multisite tests site. The single-site pass skips it, and bin/check --full's "Playwright multisite"
+	// pass (--grep @multisite) runs it on a network; the multisite PHPUnit run proves the same refusal (ActionsTest, site administrator case).
+	test( 'a site administrator who is not a super administrator gets 403 (multisite only) @multisite', async ( { browser, page } ) => {
 		test.skip( ! isMultisite(), 'Only a network has site administrators who are not super administrators.' );
 		await startTest( page );
 		const context = await loggedIn( browser, SITE_ADMIN );

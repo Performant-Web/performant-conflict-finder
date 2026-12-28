@@ -244,7 +244,7 @@ check_phpunit() {
 # awk, not sed | head: a closed pipe under pipefail would end the script here.
 e2e_ci_details() {
 	[ -n "${CI:-}" ] || return 0
-	local log="$LOGS/playwright.log" flaky name
+	local log="$LOGS/${E2E_LOG:-playwright.log}" flaky name
 	flaky="$(awk '/^ *[0-9]+ flaky/ { f = 1; next } /^ *[0-9]+ (passed|failed|skipped|interrupted|did not run)/ { f = 0 } f && /›/ { sub( /^ +/, "" ); print }' "$log" || true)"
 	if [ -n "$flaky" ]; then
 		while IFS= read -r name; do
@@ -259,17 +259,20 @@ e2e_ci_details() {
 # check_e2e [SPEC...]: Playwright in the stack, as the web server user (Chrome's
 # sandbox won't run as root), with Playwright's Chromium and its sandbox on
 # (compose.yaml's seccomp profile lets it make its namespaces).
+# E2E_NAME, E2E_LOG, E2E_PRE (shell run in the stack first) and E2E_OPTIONS let
+# check_e2e_multisite reuse it.
 check_e2e() {
-	local specs="$*" what="all specs" counts first
+	local specs="$*" what="all specs" counts first name="${E2E_NAME:-Playwright}" log="${E2E_LOG:-playwright.log}"
 	[ $# -gt 0 ] && what="$*"
 	# shellcheck disable=SC2016 # expands inside the stack
 	if ! in_stack 'test -d "$PLAYWRIGHT_BROWSERS_PATH"' >/dev/null 2>&1; then
-		skip Playwright "this image has no browsers (oldest-supported)"
+		skip "$name" "this image has no browsers (oldest-supported)"
 		return 0
 	fi
 	# PHPUnit runs as root and can be the first to make these folders; the specs write
 	# there as the web server user, and fail when they can't (performant-cron-manager#346).
-	step playwright playwright.log "$WP_FN
+	step playwright "$log" "$WP_FN
+${E2E_PRE:-}
 base_url=\"\$(wp_in_stack option get home)\" || exit 1
 rm -rf /tmp/perfcron-e2e && mkdir -p /tmp/perfcron-e2e && chown www-data /tmp/perfcron-e2e &&
 		mkdir -p /var/www/html/wp-content/mu-plugins /var/www/html/wp-content/uploads &&
@@ -277,16 +280,45 @@ rm -rf /tmp/perfcron-e2e && mkdir -p /tmp/perfcron-e2e && chown www-data /tmp/pe
 		runuser -u www-data -- env HOME=/tmp/perfcron-e2e WP_ARTIFACTS_PATH=/tmp/perfcron-e2e \
 			WP_BASE_URL=\"\$base_url\" PERFCONFLICT_WP_ROOT=/var/www/html PERFCRON_BROWSER_CHANNEL=chromium \
 			node_modules/.bin/playwright test --reporter=list ${CI:+--retries=1} ${E2E_OPTIONS:-} $specs"
-	counts="$(grep -E '^ *[0-9]+ (passed|failed|flaky|skipped)' "$LOGS/playwright.log" | sed 's/^ *//; s/ (.*//' | paste -sd, - | sed 's/,/, /g' || true)"
+	counts="$(grep -E '^ *[0-9]+ (passed|failed|flaky|skipped)' "$LOGS/$log" | sed 's/^ *//; s/ (.*//' | paste -sd, - | sed 's/,/, /g' || true)"
 	e2e_ci_details
 	if [ "$STATUS" = 0 ]; then
-		report PASS Playwright "$what: ${counts:-done}" "$SECS"
+		report PASS "$name" "$what: ${counts:-done}" "$SECS"
 	else
-		first="$(grep -m1 -E '^ *1\) ' "$LOGS/playwright.log" | sed 's/^ *1) //' || true)"
-		report FAIL Playwright "$what: ${counts:-no result}; first: ${first:-$(tail -n1 "$LOGS/playwright.log")}" "$SECS"
+		first="$(grep -m1 -E '^ *1\) ' "$LOGS/$log" | sed 's/^ *1) //' || true)"
+		report FAIL "$name" "$what: ${counts:-no result}; first: ${first:-$(tail -n1 "$LOGS/$log")}" "$SECS"
 		# Traces, screenshots and videos for the failures.
 		dev shell "tar -C /tmp/perfcron-e2e -cf - test-results 2>/dev/null" </dev/null | tar -C "$LOGS" -xf - 2>/dev/null || true
 	fi
+}
+
+# The multisite-only cases (tagged @multisite in their titles), on a network. The
+# stack serves WordPress on port 80 and multisite refuses a port in its address, so
+# inside the stack the tests site is turned into a network at http://localhost for
+# this run only: its database and wp-config.php are put back afterwards, however
+# the run ends.
+# shellcheck disable=SC2016 # expands inside the stack
+E2E_MULTISITE_PRE='
+cd /var/www/html || exit 1
+wpr() { php -dmemory_limit=512M "$(command -v wp)" --allow-root "$@"; }
+cp wp-config.php /tmp/perfcron-single-wp-config.php
+had_htaccess=0; [ -f .htaccess ] && { had_htaccess=1; cp .htaccess /tmp/perfcron-single-htaccess; }
+wpr db export /tmp/perfcron-single.sql >/dev/null || exit 1
+restore_single_site() {
+	cat /tmp/perfcron-single-wp-config.php >wp-config.php
+	if [ "$had_htaccess" = 1 ]; then cat /tmp/perfcron-single-htaccess >.htaccess; else rm -f .htaccess; fi
+	wpr db reset --yes >/dev/null && wpr db import /tmp/perfcron-single.sql >/dev/null
+}
+trap restore_single_site EXIT
+wpr db reset --yes >/dev/null &&
+	wpr core multisite-install --url=http://localhost --title="Multisite e2e" --admin_user=admin --admin_password=password --admin_email=admin@example.com --skip-email >/dev/null &&
+	wpr plugin activate performant-plugin-conflict-finder --network >/dev/null || exit 1
+chown -R www-data:www-data /var/www/html/wp-content/uploads 2>/dev/null
+cd - >/dev/null'
+
+check_e2e_multisite() {
+	E2E_NAME="Playwright multisite" E2E_LOG=playwright-multisite.log E2E_PRE="$E2E_MULTISITE_PRE" \
+		E2E_OPTIONS="--grep @multisite" check_e2e
 }
 
 # SPEC §10's first budget, the part wp profile can measure: a front-end page
@@ -463,7 +495,7 @@ main() {
 		check_phpunit "PHPUnit multisite" phpunit-multisite.log "WP_MULTISITE=1"
 		check_budget
 		check_plugin_check
-		if [ "$MODE" = gate ]; then check_e2e_changed; else check_e2e; fi
+		if [ "$MODE" = gate ]; then check_e2e_changed; else check_e2e && check_e2e_multisite; fi
 	else
 		local -a changed php lintable analysable js classes specs
 		mapfile -t changed < <(changed_files)

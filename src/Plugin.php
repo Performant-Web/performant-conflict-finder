@@ -56,7 +56,7 @@ final class Plugin {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
-		$text = __( 'When an administrator runs a plugin conflict test, this site stores a cookie in that administrator\'s browser and a record holding their user ID. Both are removed when the test ends, and after one hour at the latest. Visitors are not affected. Nothing is sent to any other site.', 'performant-plugin-conflict-finder' );
+		$text = __( 'When an administrator runs a plugin conflict test, this site stores a cookie in that administrator\'s browser and a record holding their user ID. Both are removed when the test ends. A record that expires after one hour is ignored at once, and deleted the next time a test starts, an administrator opens Tools → Conflict Finder, or the plugin is deactivated or uninstalled. Visitors are not affected. Nothing is sent to any other site.', 'performant-plugin-conflict-finder' );
 		wp_add_privacy_policy_content( 'Performant Plugin Conflict Finder', wp_kses_post( wpautop( $text ) ) );
 	}
 

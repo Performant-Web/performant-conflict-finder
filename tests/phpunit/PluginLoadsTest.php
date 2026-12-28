@@ -54,6 +54,25 @@ class PluginLoadsTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'cookie', $found );
 	}
 
+	public function test_privacy_policy_text_describes_when_expired_records_are_deleted() {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		require_once ABSPATH . 'wp-admin/includes/class-wp-privacy-policy-content.php';
+		set_current_screen( 'dashboard' );
+		// Core's own admin_init callbacks call wordpress.org; run only ours.
+		remove_all_actions( 'admin_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A core hook.
+		add_action( 'admin_init', array( Plugin::class, 'add_privacy_policy_content' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A core hook.
+		do_action( 'admin_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A core hook.
+		$found = '';
+		foreach ( \WP_Privacy_Policy_Content::get_suggested_policy_text() as $entry ) {
+			if ( 'Performant Plugin Conflict Finder' === $entry['plugin_name'] ) {
+				$found = $entry['policy_text'];
+			}
+		}
+		$this->assertStringContainsString( 'ignored at once', $found );
+		$this->assertStringContainsString( 'deactivated or uninstalled', $found );
+		$this->assertStringNotContainsString( 'one hour at the latest', $found );
+	}
+
 	public function test_woocommerce_compatibility_callback_is_registered() {
 		$this->assertNotFalse( has_action( 'before_woocommerce_init', array( Plugin::class, 'declare_woocommerce_compatibility' ) ) );
 	}

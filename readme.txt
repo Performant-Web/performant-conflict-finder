@@ -7,7 +7,7 @@ Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Find which plugin causes a problem by switching plugins off in halves, for your own session only. Nothing is saved, so visitors never see it.
+Find which plugin causes a problem by switching plugins off in halves, for your own session only. Visitors never see the change.
 
 == Description ==
 
@@ -23,7 +23,7 @@ Find which plugin causes a problem on your site. Conflict Finder switches your p
 
 **Testing by hand**
 
-Start by hand, or switch from the search, and turn plugins off and on one at a time, with plugins that require each other moving together. When the problem is gone, press "Fixed". The result names a plugin only when exactly one is off. Nothing is saved, and only you are affected.
+Start by hand, or switch from the search, and turn plugins off and on one at a time, with plugins that require each other moving together. When the problem is gone, press "Fixed". The result names a plugin only when exactly one is off. Your saved plugin list is never changed, and only you are affected.
 
 **The loader file**
 
@@ -60,7 +60,7 @@ Visit `/?perfconflict_end=1` on your site, or log out. A test also ends by itsel
 
 = What does "Needs two plugins together" mean? =
 
-The problem went away only when one plugin from each half was switched off, so two plugins are involved. The note lists the plugins in each group.
+The problem stayed when either half of the plugins was switched off, so two plugins are involved: one from each half. The note lists the plugins in each group.
 
 = What does "Not a plugin" mean? =
 
@@ -97,7 +97,7 @@ None.
 
 == Privacy ==
 
-When an administrator runs a test, the site stores a cookie in that administrator's browser and a record holding their user ID. Both are removed when the test ends, and after one hour at the latest. Visitors are not affected. Nothing is sent to any other site.
+When an administrator runs a test, the site stores a cookie in that administrator's browser and a record holding their user ID. Both are removed when the test ends. A record that expires after one hour is ignored at once, and deleted the next time a test starts, an administrator opens Tools → Conflict Finder, or the plugin is deactivated or uninstalled. Visitors are not affected. The last result (plugin names and versions, the steps and the time) is kept until the next test or until the plugin is uninstalled. Nothing is sent to any other site.
 
 == Changelog ==
 

@@ -1,6 +1,6 @@
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 import type { APIResponse, Browser, BrowserContext, Page } from '@playwright/test';
-import { testsCli } from './utils/debug-log';
+import { securityProbe, testsCli } from './utils/debug-log';
 import { submitLoginForm } from './utils/login';
 import { MARKER, SCREEN, activateFixtures, endTest, isMultisite, removeFixtures, sessionsRaw, startByHand } from './utils/conflict-test';
 
@@ -33,11 +33,28 @@ async function loggedIn( browser: Browser, login: string ): Promise< BrowserCont
 	return context;
 }
 
-/** Send each manual action with the given fields and check each one gets the expected refusal, and changes nothing. */
-async function expectRefused( context: BrowserContext, who: string, fields: Record< string, string >, refusal: Refusal ): Promise< void > {
+type FieldsFor = ( action: string ) => Promise< Record< string, string > >;
+
+/** The same fields for every action. */
+const same = ( fields: Record< string, string > ): FieldsFor => async () => fields;
+
+/**
+ * A nonce that belongs to this user, for one action, from the probe fixture in their own browser context.
+ * WordPress nonces are tied to the user, so only this makes a 403 come from the capability check.
+ */
+async function ownFields( context: BrowserContext, action: string, stepKey: string ): Promise< Record< string, string > > {
+	const response = await context.request.get( `/wp-admin/admin-ajax.php?action=e2e_security_probe&nonce_for=${ action }` );
+	expect( response.status(), `${ action }: the probe answers` ).toBe( 200 );
+	const { nonce } = ( await response.json() ) as { nonce: string };
+	expect( nonce, `${ action }: the probe gives the user a nonce` ).not.toBe( '' );
+	return { _wpnonce: nonce, step_key: stepKey };
+}
+
+/** Send each manual action with its fields and check each one gets the expected refusal, and changes nothing. */
+async function expectRefused( context: BrowserContext, who: string, fieldsFor: FieldsFor, refusal: Refusal ): Promise< void > {
 	const before = sessionsRaw();
 	for ( const action of ACTIONS ) {
-		const response = await context.request.post( ADMIN_POST, { form: { action, plugin: MARKER_FILE, to: 'off', ...fields }, maxRedirects: 0 } );
+		const response = await context.request.post( ADMIN_POST, { form: { action, plugin: MARKER_FILE, to: 'off', ...( await fieldsFor( action ) ) }, maxRedirects: 0 } );
 		expect( refusal( response ), `${ who }: ${ action } was refused (status ${ response.status() })` ).toBe( true );
 		expect( sessionsRaw(), `${ who }: ${ action } left the sessions as they were` ).toBe( before );
 	}
@@ -69,6 +86,7 @@ test.describe( 'Manual test permissions', () => {
 
 	test.beforeAll( () => {
 		activateFixtures( FIXTURES );
+		securityProbe( 'on' );
 		for ( const { login, role } of ACCOUNTS ) {
 			testsCli( `wp user delete ${ login } --yes || true; wp user create ${ login } ${ login }@example.test --role=${ role } --user_pass=${ PASSWORD }` );
 		}
@@ -77,21 +95,22 @@ test.describe( 'Manual test permissions', () => {
 		for ( const { login } of ACCOUNTS ) {
 			testsCli( `wp user delete ${ login } --yes || true` );
 		}
+		securityProbe( 'off' );
 		removeFixtures( FIXTURES );
 	} );
 
 	test( 'editor, subscriber and an administrator without a nonce get 403; a visitor is refused; the administrator with the nonce is accepted', async ( { browser, page } ) => {
 		await startByHand( page ); // A running test, so a toggle or a mark has something to change if it got through.
 		const fields = await formFields( page );
-		await expectRefused( page.context(), 'the administrator without a nonce', { step_key: fields.step_key }, FORBIDDEN );
+		await expectRefused( page.context(), 'the administrator without a nonce', same( { step_key: fields.step_key } ), FORBIDDEN );
 
 		for ( const { login, role } of ACCOUNTS.slice( 0, 2 ) ) {
 			const context = await loggedIn( browser, login );
-			await expectRefused( context, `the ${ role }, with the administrator's nonce`, fields, FORBIDDEN );
+			await expectRefused( context, `the ${ role }, with their own nonce`, ( action ) => ownFields( context, action, fields.step_key ), FORBIDDEN );
 			await context.close();
 		}
 		const visitor = await browser.newContext( { storageState: { cookies: [], origins: [] } } );
-		await expectRefused( visitor, 'the visitor', fields, LOGGED_OUT );
+		await expectRefused( visitor, 'the visitor', same( fields ), LOGGED_OUT );
 		await visitor.close();
 
 		await expectAccepted( page.context(), fields );
@@ -105,7 +124,7 @@ test.describe( 'Manual test permissions', () => {
 		await startByHand( page );
 		const fields = await formFields( page );
 		const context = await loggedIn( browser, ACCOUNTS[ 2 ].login );
-		await expectRefused( context, 'the site administrator', fields, FORBIDDEN );
+		await expectRefused( context, 'the site administrator', same( fields ), FORBIDDEN );
 		await context.close();
 		await endTest( page );
 	} );

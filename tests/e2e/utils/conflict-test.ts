@@ -127,3 +127,24 @@ export function sessionCount(): number {
 	const raw = sessionsRaw();
 	return 'none' === raw ? 0 : Object.keys( JSON.parse( raw ) as object ).length;
 }
+
+/**
+ * WordPress's stored active plugins whose file is on disk: `active_plugins`, plus `active_sitewide_plugins` on
+ * multisite, read with plugins skipped so the read is the saved set and not a test's filtered one.
+ */
+export function storedActivePlugins(): string[] {
+	const installed = new Set( testsCli( 'wp plugin list --field=file --skip-plugins --skip-themes' ).split( '\n' ).map( ( line ) => line.trim() ) );
+	const stored = Object.values( readOption( 'active_plugins' ) as Record< string, string > );
+	if ( isMultisite() ) {
+		const network = testsCli( 'wp site option get active_sitewide_plugins --format=json --skip-plugins --skip-themes' );
+		stored.push( ...Object.keys( JSON.parse( network ) as Record< string, number > ) );
+	}
+	return [ ...new Set( stored ) ].filter( ( file ) => installed.has( file ) );
+}
+
+/** The plugin files the stored session record (there is one test at a time in a spec) has switched off. */
+export function sessionOff(): string[] {
+	const records = Object.values( JSON.parse( sessionsRaw() ) as Record< string, { off: string[]; off_network: string[] } > );
+	expect( records ).toHaveLength( 1 );
+	return [ ...records[ 0 ].off, ...records[ 0 ].off_network ];
+}

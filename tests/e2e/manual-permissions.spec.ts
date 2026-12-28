@@ -11,7 +11,7 @@ const MARKER_FILE = `${ MARKER }/${ MARKER }.php`;
 const ADMIN_POST = '/wp-admin/admin-post.php';
 const ACTIONS = [ 'perfconflict_manual', 'perfconflict_toggle', 'perfconflict_mark' ];
 const PASSWORD = 'perfconflict-perm-pass';
-const ACCOUNTS = [ { login: 'perfconflict_perm_editor', role: 'editor' }, { login: 'perfconflict_perm_subscriber', role: 'subscriber' }, { login: 'perfconflict_perm_siteadmin', role: 'administrator' } ];
+const ACCOUNTS = [ { login: 'perfconflictpermeditor', role: 'editor' }, { login: 'perfconflictpermsubscriber', role: 'subscriber' }, { login: 'perfconflictpermsiteadmin', role: 'administrator' } ];
 
 type Refusal = ( response: APIResponse ) => boolean;
 

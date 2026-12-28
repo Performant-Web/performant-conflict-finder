@@ -1,7 +1,7 @@
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 import type { APIResponse, Page } from '@playwright/test';
 import { testsCli } from './utils/debug-log';
-import { MARKER, activePluginsRaw, endTest, removeFixtures, startTest } from './utils/conflict-test';
+import { MARKER, activePluginsRaw, endTest, installLoader, removeFixtures, startTest } from './utils/conflict-test';
 
 // SPEC §12 F3, §6.6: during the tester's own test, each plugin, theme and core change sent to WordPress's
 // own screens, with a valid nonce, is refused with "End the test first." and changes nothing.
@@ -83,6 +83,8 @@ test.describe( 'Plugin, theme and core changes during a test', () => {
 	} );
 
 	test( 'each change is refused with "End the test first." and nothing changes; after the test the same activation works', async ( { page } ) => {
+		// The loader is a must-use plugin, so it is in the installed list: install it before reading that.
+		await installLoader( page );
 		const before = state();
 		await startTest( page );
 

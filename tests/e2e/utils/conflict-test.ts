@@ -16,6 +16,22 @@ export function activateFixtures( slugs: string[] ): void {
 	testsCli( `wp plugin activate ${ slugs.join( ' ' ) } performant-plugin-conflict-finder` );
 }
 
+/** Slugs perfconflict-gen-001 to perfconflict-gen-<count>, the names PluginFixtures::generate() uses. */
+export function generatedSlugs( count: number ): string[] {
+	return Array.from( { length: count }, ( _, i ) => `perfconflict-gen-${ String( i + 1 ).padStart( 3, '0' ) }` );
+}
+
+/** Write `count` empty plugins into the site, as PluginFixtures::generate() does, and activate them with the given fixtures and ours. */
+export function generateFixtures( count: number, fixtures: string[] = [] ): void {
+	const slugs = generatedSlugs( count );
+	testsCli(
+		`for s in ${ slugs.join( ' ' ) }; do mkdir -p ${ PLUGINS }/$s; ` +
+			`printf '<?php\\n/**\\n * Plugin Name: Generated %s\\n * Version: 1.0.0\\n */\\n' "\${s##*-}" > ${ PLUGINS }/$s/$s.php; done`
+	);
+	activateFixtures( fixtures );
+	testsCli( `wp plugin activate ${ slugs.join( ' ' ) }` );
+}
+
 /**
  * Remove the fixture plugins, our loader and what a test left in our options.
  * The last command fails the calling spec if the loader is still there: a wrong path in `rm -f` would

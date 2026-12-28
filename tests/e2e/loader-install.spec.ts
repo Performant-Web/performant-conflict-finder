@@ -24,6 +24,12 @@ function clean(): void {
 	testsCli( `chmod 755 ${ DIR } 2>/dev/null || true; rm -f ${ LOADER } ${ LOADER }.tmp-*; wp option delete perfconflict_loader_version --skip-plugins --skip-themes || true` );
 }
 
+/** Click an install or update button, then wait for the redirect every outcome makes (Actions::finish). */
+async function clickAndWaitForNotice( page: Page, name: string ): Promise< void > {
+	await page.getByRole( 'button', { name } ).click();
+	await page.waitForURL( /perfconflict_notice=/ );
+}
+
 /** The loader's text as the plugin would write it now. */
 function expectedContents(): string {
 	return testsCli( 'wp eval \'echo Performant\\ConflictFinder\\Loader\\LoaderFile::contents();\'' );
@@ -62,7 +68,7 @@ test.describe( 'Loader install', () => {
 	test( 'install writes the file, shows its path and enables the start', async ( { page } ) => {
 		await page.goto( SCREEN );
 		await expect( startButton( page ) ).toBeDisabled();
-		await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Install the loader' } ).click() ] );
+		await clickAndWaitForNotice( page, 'Install the loader' );
 
 		expect( fileText() ).toBe( expectedContents() );
 		await expect( page.getByText( /The loader is installed at / ) ).toContainText( LOADER );
@@ -98,13 +104,16 @@ test.describe( 'Loader install', () => {
 		await page.goto( SCREEN );
 		try {
 			testsCli( `chmod 555 ${ DIR }` );
-			await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Install the loader' } ).click() ] );
+			await clickAndWaitForNotice( page, 'Install the loader' );
+
+			// chmod 555 stops only a non-root writer. If this user is root, the write would succeed and this fails here.
+			expect( testsCli( 'id -u' ).trim(), 'the web user is not root, so the read-only folder blocks the write' ).not.toBe( '0' );
+			expect( fileExists(), 'no loader file was written' ).toBe( false );
+			expect( testsCli( `ls ${ DIR } | grep -c 'tmp-' || true` ).trim(), 'no temporary file was left' ).toBe( '0' );
 
 			await expect( page.getByText( 'The must-use folder can\'t be written to.' ) ).toBeVisible();
 			await expect( page.locator( '.notice textarea' ) ).toHaveValue( expectedContents() );
 			await expect( page.getByText( /^Save this as .*performant-plugin-conflict-finder-loader\.php to install it by hand\.$/ ) ).toBeVisible();
-			expect( fileExists(), 'no loader file was written' ).toBe( false );
-			expect( testsCli( `ls ${ DIR } | grep -c 'tmp-' || true` ).trim(), 'no temporary file was left' ).toBe( '0' );
 			await expect( startButton( page ) ).toBeDisabled();
 		} finally {
 			testsCli( `chmod ${ originalMode } ${ DIR }` );
@@ -114,7 +123,7 @@ test.describe( 'Loader install', () => {
 
 	test( 'a stale loader is detected and updated', async ( { page } ) => {
 		await page.goto( SCREEN );
-		await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Install the loader' } ).click() ] );
+		await clickAndWaitForNotice( page, 'Install the loader' );
 		await expect( page.getByText( 'Ready', { exact: true } ) ).toBeVisible();
 
 		// Preflight compares the version line in the file with the plugin's fingerprint.
@@ -124,7 +133,7 @@ test.describe( 'Loader install', () => {
 		await page.goto( SCREEN );
 		await expect( page.getByText( 'Loader out of date', { exact: true } ) ).toBeVisible();
 		await expect( startButton( page ) ).toBeDisabled();
-		await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Update the loader' } ).click() ] );
+		await clickAndWaitForNotice( page, 'Update the loader' );
 
 		expect( fileText() ).toBe( expectedContents() );
 		await page.goto( SCREEN );

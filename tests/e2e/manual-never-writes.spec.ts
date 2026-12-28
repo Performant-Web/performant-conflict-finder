@@ -68,7 +68,8 @@ test.describe( 'Manual test never writes the plugin list', () => {
 		];
 		for ( const [ name, to, testerSees ] of steps ) {
 			// The writer rewrites the lists on any request it loads in, so it is armed only for the tester's
-			// requests (as in never-writes-plugin-list) and off again before the others load a page.
+			// requests (as in never-writes-plugin-list) and off again before the others load a page. The fixture
+			// also writes only on requests with a test cookie, so the wp-cron loopback a toggle spawns can't (#138).
 			writerFlag( true );
 			try {
 				await toggle( page, name, to );

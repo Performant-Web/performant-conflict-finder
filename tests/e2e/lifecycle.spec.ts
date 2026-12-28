@@ -94,6 +94,16 @@ test.describe( 'Lifecycle: deactivation during a test, and an orphaned loader', 
 			const visitorResponse = await visitor.request.get( '/' );
 			expect( visitorResponse.status(), 'a visitor loads the front end' ).toBe( 200 );
 			expect( await visitorResponse.text(), 'the visitor sees the saved set' ).toContain( `<!-- ${ MARKER } -->` );
+
+			// The sed above edits a file PHP's opcache has compiled, and opcache checks a file's time only every
+			// revalidate_freq seconds (2 in the dev image), so the next requests can still run the old loader and
+			// filter the tester's set (#138). A deleted plugin never hits this: the loader's text doesn't change.
+			// Wait until the web server runs the edited loader: when it can, the first such request removes it.
+			if ( writable ) {
+				await expect
+					.poll( async () => ( await visitor.request.get( '/' ) ).ok() && ! loaderExists(), { message: 'the web server runs the edited loader' } )
+					.toBe( true );
+			}
 			await visitor.close();
 
 			expect( await seesMarker( page ), 'the tester with a test cookie sees the saved set' ).toBe( true );

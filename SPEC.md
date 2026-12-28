@@ -7,16 +7,16 @@
 | Slug | `performant-plugin-conflict-finder` (free on WordPress.org: yes, "Plugin not found" from the API on 2026-12-24; recheck before submission) |
 | Status | approved 2026-12-25 |
 | Category | site-health-performance |
-| Last updated | 2026-12-25 |
+| Last updated | 2026-12-28 |
 | Minimum versions | WordPress 6.8, PHP 8.0 (factory `research/PRODUCTION_PROFILE.md`) |
 | Research | factory `research/performant-conflict-finder.md` (figures of 2026-12-24) |
 | Prefix | `perfconflict_` (options, hooks, cookie, query arguments); namespace `Performant\ConflictFinder`; menu Tools → Conflict Finder |
 
 ## 1. One-liner
 
-Find which plugin causes a problem by switching plugins off in halves, for your own session only. Nothing is saved, so visitors never see it.
+Find which plugin causes a problem by switching plugins off in halves, for your own session only. Visitors never see the change.
 
-(133 characters.)
+(128 characters.)
 
 ## 2. The problem and who has it
 
@@ -241,7 +241,7 @@ CORE components used: C1 bootstrap, C3 admin UI kit, C8 copy diagnostics, C12 li
 | Setting / stored data | Where stored | Default | Removed on uninstall? |
 | --- | --- | --- | --- |
 | Site secret for signing | option `perfconflict_secret`, autoload off, created on first install of the loader | none | yes |
-| Sessions (token, user id, suspects, kept-on list, step, answers, expiry) | option `perfconflict_sessions`, autoload off; at most 5; an ended or expired one is deleted | empty | yes |
+| Sessions (token, user id, suspects, kept-on list, step, answers, expiry) | option `perfconflict_sessions`, autoload off; at most 5; an ended one is deleted at once, an expired one at the next test start or screen visit | empty | yes |
 | Last result (plugin names, versions, steps, time) | option `perfconflict_last_result`, autoload off; replaced by the next test | none | yes |
 | Loader version | option `perfconflict_loader_version`, autoload off | none | yes |
 | Keep data (on uninstall, keeps only the last result) | option `perfconflict_keep_data`, autoload off; set by the checkbox on the screen | off | yes |
@@ -334,7 +334,7 @@ Edge cases to test: zero or one active plugins; 200 active plugins; a plugin wit
 ## 13. Privacy, security and outside connections
 
 - **External requests:** none. No telemetry, no report upload. The readme's "External services" section says "None".
-- **Personal data:** none stored beyond a user id inside a session record, deleted when the test ends or expires. Nothing for the exporter or eraser; the session record holds no personal data other than the id, and is removed within the hour. The privacy-policy text says the plugin stores a short-lived cookie for the person testing.
+- **Personal data:** none stored beyond a user id inside a session record, deleted when the test ends. An expired record is ignored by the loader at once and deleted at the next test start, the next visit to our screen, deactivation or uninstall (F4). Nothing for the exporter or eraser; the session record holds no personal data other than the id. The privacy-policy text says the plugin stores a short-lived cookie for the person testing.
 - **Security:** capability and nonce on every action (STANDARDS §3.1); the end-test URL needs the valid cookie only. The cookie is signed with HMAC-SHA256 over token, user id and expiry, compared in constant time. The plugin list is never read from the browser. During a test the user id in the session must match the logged-in user once WordPress has authenticated the request; if not, the test ends. The written file is built from constants, never from input, and written to a fixed path.
 - **The loader file:** the screen says plainly what it is and why. The security-plugin warning: some security plugins flag a new file in `mu-plugins/`; tell the plugin's owner this is ours.
 - **Escaping:** all plugin names and error text escaped late; file paths in the fatal-error message are shown relative to `wp-content`.
@@ -344,7 +344,7 @@ Edge cases to test: zero or one active plugins; 200 active plugins; a plugin wit
 - **Install (activation):** creates nothing on disk. The loader is written only when the administrator presses "Install the loader" (F1), so activation can never be the cause of a problem on a page load.
 - **Upgrade:** a new version marks the loader as out of date if its text changed; no test is ever started on an out-of-date loader. A running test survives an upgrade only if the loader is current; otherwise it ends. No stored data changes shape in v0.1; a later change adds a versioned migration with a test from every released version.
 - **Deactivate:** ends every test, removes the loader file, changes nothing else (not the saved plugin list).
-- **Uninstall:** removes the loader file, our four options and the cookie, unless "keep data" is ticked (which keeps only the last result; the loader file is always removed).
+- **Uninstall:** removes the loader file, our five options (`perfconflict_secret`, `perfconflict_sessions`, `perfconflict_loader_version`, `perfconflict_last_result`, `perfconflict_keep_data`) and the cookie. With "keep data" ticked, only the last result is kept; the keep flag and the other four options are removed in every case, and the loader file is always removed.
 
 ## 15. Open questions
 

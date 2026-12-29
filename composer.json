@@ -1,5 +1,5 @@
 {
-	"name": "performant-web/performant-conflict-finder",
+	"name": "performant-web/performant-plugin-conflict-finder",
 	"description": "Find which plugin causes a problem by switching plugins off in halves, for your own session only. Nothing is saved, so visitors never see it.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",

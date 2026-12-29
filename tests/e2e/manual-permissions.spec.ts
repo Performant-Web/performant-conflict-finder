@@ -2,7 +2,7 @@ import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 import type { APIResponse, Browser, BrowserContext, Page } from '@playwright/test';
 import { securityProbe, testsCli } from './utils/debug-log';
 import { submitLoginForm } from './utils/login';
-import { MARKER, SCREEN, activateFixtures, endTest, isMultisite, removeFixtures, sessionsRaw, startByHand } from './utils/conflict-test';
+import { MARKER, SCREEN, activateFixtures, deleteUserCommand, endTest, isMultisite, removeFixtures, sessionsRaw, startByHand } from './utils/conflict-test';
 
 // SPEC §12 F7 permission state: the three manual actions are refused for anyone but the person who
 // may test, and a refused request changes nothing in the stored sessions.
@@ -88,12 +88,12 @@ test.describe( 'Manual test permissions', () => {
 		activateFixtures( FIXTURES );
 		securityProbe( 'on' );
 		for ( const { login, role } of ACCOUNTS ) {
-			testsCli( `wp user delete ${ login } --yes || true; wp user create ${ login } ${ login }@example.test --role=${ role } --user_pass=${ PASSWORD }` );
+			testsCli( `${ deleteUserCommand( login ) }; wp user create ${ login } ${ login }@example.test --role=${ role } --user_pass=${ PASSWORD }` );
 		}
 	} );
 	test.afterAll( () => {
 		for ( const { login } of ACCOUNTS ) {
-			testsCli( `wp user delete ${ login } --yes || true` );
+			testsCli( deleteUserCommand( login ) );
 		}
 		securityProbe( 'off' );
 		removeFixtures( FIXTURES );

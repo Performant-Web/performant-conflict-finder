@@ -53,13 +53,36 @@ export async function installLoader( page: Page ): Promise< void > {
 	}
 }
 
+/**
+ * Click a button on the screen and wait for the page it sends us to. When the button is not there, say which page
+ * we are on and what it shows: a CI log carries only this message, not the screenshot.
+ */
+async function clickToNavigate( page: Page, name: string ): Promise< void > {
+	const button = page.getByRole( 'button', { name } );
+	try {
+		await button.waitFor( { timeout: 10_000 } );
+	} catch {
+		const shown = ( await page.locator( 'body' ).innerText().catch( () => '(the page has no body)' ) ).replace( /\s+/g, ' ' ).slice( 0, 600 );
+		throw new Error( `No "${ name }" button on ${ page.url() }. The page shows: ${ shown }` );
+	}
+	await Promise.all( [ page.waitForNavigation(), button.click() ] );
+}
+
+/**
+ * The shell command that removes a test user. On a network, `wp user delete` alone only takes the user off the
+ * current site and the login stays taken, so a retried test could not create it again; --network removes it.
+ */
+export function deleteUserCommand( login: string ): string {
+	return `wp user delete ${ login } --yes --network 2>/dev/null || wp user delete ${ login } --yes || true`;
+}
+
 /** Start a test, ticking "keep on" for each plugin named (its label starts with the name). */
 export async function startTest( page: Page, keepOn: string[] = [] ): Promise< void > {
 	await installLoader( page );
 	for ( const name of keepOn ) {
 		await page.getByRole( 'checkbox', { name: new RegExp( `^${ name }\\b` ) } ).check();
 	}
-	await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Start the test' } ).click() ] );
+	await clickToNavigate( page, 'Start the test' );
 }
 
 /** Whether the screen shows a step (a test is running). */
@@ -96,7 +119,7 @@ export function readOption( name: string ): unknown {
 /** Start a test by hand from the screen, as a tester would. */
 export async function startByHand( page: Page ): Promise< void > {
 	await installLoader( page );
-	await Promise.all( [ page.waitForNavigation(), page.getByRole( 'button', { name: 'Start by hand' } ).click() ] );
+	await clickToNavigate( page, 'Start by hand' );
 	await expect( page.getByRole( 'heading', { name: /^Testing by hand: \d+ of \d+ plugins on/ } ) ).toBeVisible();
 }
 

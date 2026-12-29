@@ -313,6 +313,9 @@ had_htaccess=0; [ -f .htaccess ] && { had_htaccess=1; cp .htaccess /tmp/perfcron
 wpr db export /tmp/perfcron-single.sql >/dev/null || exit 1
 wpr option get home >/tmp/perfcron-single-home || exit 1
 restore_single_site() {
+	# The trap runs where the script ended (the plugin folder), so go back to the WordPress root. Relative paths wrote
+	# the single-site wp-config.php and .htaccess into the plugin folder and left the network config in place.
+	cd /var/www/html || return 1
 	cat /tmp/perfcron-single-wp-config.php >wp-config.php
 	if [ "$had_htaccess" = 1 ]; then cat /tmp/perfcron-single-htaccess >.htaccess; else rm -f .htaccess; fi
 	wpr db reset --yes >/dev/null && wpr db import /tmp/perfcron-single.sql >/dev/null

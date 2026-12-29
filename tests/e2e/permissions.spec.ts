@@ -2,7 +2,7 @@ import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 import type { APIResponse, Browser, BrowserContext, Page } from '@playwright/test';
 import { testsCli } from './utils/debug-log';
 import { submitLoginForm } from './utils/login';
-import { MARKER, SCREEN, activateFixtures, endTest, isMultisite, removeFixtures, sessionsRaw, startTest } from './utils/conflict-test';
+import { MARKER, SCREEN, activateFixtures, deleteUserCommand, endTest, isMultisite, removeFixtures, sessionsRaw, startTest } from './utils/conflict-test';
 
 // SPEC §12 F1, §9: the five v0.1 admin-post actions are refused for anyone but a person who may test, and
 // for anyone who sends no valid nonce. A refused request changes nothing that is stored.
@@ -99,12 +99,12 @@ test.describe( 'Permissions of the v0.1 actions', () => {
 	test.beforeAll( () => {
 		activateFixtures( FIXTURES );
 		for ( const { login, role } of ACCOUNTS ) {
-			testsCli( `wp user delete ${ login } --yes || true; wp user create ${ login } ${ login }@example.test --role=${ role } --user_pass=${ PASSWORD }` );
+			testsCli( `${ deleteUserCommand( login ) }; wp user create ${ login } ${ login }@example.test --role=${ role } --user_pass=${ PASSWORD }` );
 		}
 	} );
 	test.afterAll( () => {
 		for ( const { login } of ACCOUNTS ) {
-			testsCli( `wp user delete ${ login } --yes || true` );
+			testsCli( deleteUserCommand( login ) );
 		}
 		removeFixtures( FIXTURES );
 	} );

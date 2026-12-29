@@ -10,7 +10,7 @@ Read first: `SPEC.md` (what to build), `ROADMAP.md` (what's next), and the facto
 - One class per file, one job per class. The components are listed in SPEC §9; don't add a new one without updating SPEC.md in the same PR.
 - Files under ~300 lines; functions under ~40. Prefer clear names over comments; comment the *why*.
 - No new Composer or npm dependency without `needs-human` approval. Vendor code is prefixed with Strauss (CORE.md, Packaging).
-- Namespace `Performant\ConflictFinder`; prefix `perfconflict_` for options, hooks and tables; text domain = the plugin slug, `performant-plugin-conflict-finder`.
+- Namespace `Performant\ConflictFinder`; prefix `perfconflict_` for options, hooks and tables; text domain = the plugin slug, `performant-conflict-finder`.
 
 ## How to run things
 
@@ -66,7 +66,7 @@ This repo is the free plugin: GPL and public. Pro-only code will live in a priva
 ## Where things are
 
 ```
-performant-plugin-conflict-finder.php   bootstrap: constants, autoload, requirement checks, hooks
+performant-conflict-finder.php   bootstrap: constants, autoload, requirement checks, hooks
 src/                   product components, one per file (SPEC §9)
 tests/phpunit/         unit + integration
 tests/e2e/             Playwright specs; tests/e2e/org/ is the shared pain suite

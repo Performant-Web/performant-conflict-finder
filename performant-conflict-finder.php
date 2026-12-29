@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Performant Plugin Conflict Finder
+ * Plugin Name:       Performant Conflict Finder
  * Description:       Find which plugin causes a problem by switching plugins off in halves, for your own session only. Nothing is saved, so visitors never see it.
  * Version:           0.1.0
  * Requires at least: 6.8
@@ -9,7 +9,7 @@
  * Author URI:        https://performantweb.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       performant-plugin-conflict-finder
+ * Text Domain:       performant-conflict-finder
  *
  * @package Performant\ConflictFinder
  */

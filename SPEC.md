@@ -1,10 +1,10 @@
-# SPEC: Performant Plugin Conflict Finder
+# SPEC: Performant Conflict Finder
 
 <!-- This file moves to a public repo. Facts about other plugins only: nothing about the companies behind them, and nothing about our plans. -->
 
 | Field | Value |
 | --- | --- |
-| Slug | `performant-plugin-conflict-finder` (free on WordPress.org: yes, "Plugin not found" from the API on 2026-12-24; recheck before submission) |
+| Slug | `performant-conflict-finder` (free on WordPress.org: yes, "Plugin not found" from the API on 2026-12-24; recheck before submission) |
 | Status | approved 2026-12-25 |
 | Category | site-health-performance |
 | Last updated | 2026-12-28 |
@@ -134,7 +134,7 @@ All of it free (STANDARDS.md §2). No trialware.
 v1 is done when every box is checked. "The tester" is a user with `activate_plugins` (on multisite, a super administrator).
 
 1. **F1. Install the loader and start a test:** Tools → Conflict Finder → read what the must-use file is and does → "Install the loader" → tick plugins to keep on (optional) → "Start the test".
-   - [ ] Given the tester presses "Install the loader" and `wp-content/mu-plugins/` is writable, when it finishes, then one file `performant-plugin-conflict-finder-loader.php` exists there, written whole (to a temporary name, then renamed), and the screen shows its path.
+   - [ ] Given the tester presses "Install the loader" and `wp-content/mu-plugins/` is writable, when it finishes, then one file `performant-conflict-finder-loader.php` exists there, written whole (to a temporary name, then renamed), and the screen shows its path.
    - [ ] Given the folder does not exist, when the tester presses the button, then the folder is created; given it cannot be written, then the screen says so, shows the file's text to place by hand, and no test can start.
    - [ ] Given a file with that name already exists that we did not write (it lacks our marker line), when the tester presses the button, then nothing is overwritten and the screen says so.
    - [ ] Given the loader is not installed, when the tester looks at "Start the test", then it is disabled with the reason.
@@ -245,7 +245,7 @@ CORE components used: C1 bootstrap, C3 admin UI kit, C8 copy diagnostics, C12 li
 | Last result (plugin names, versions, steps, time) | option `perfconflict_last_result`, autoload off; replaced by the next test | none | yes |
 | Loader version | option `perfconflict_loader_version`, autoload off | none | yes |
 | Keep data (on uninstall, keeps only the last result) | option `perfconflict_keep_data`, autoload off; set by the checkbox on the screen | off | yes |
-| Loader file | `wp-content/mu-plugins/performant-plugin-conflict-finder-loader.php` | not written | yes (also on deactivation) |
+| Loader file | `wp-content/mu-plugins/performant-conflict-finder-loader.php` | not written | yes (also on deactivation) |
 | Cookie | `perfconflict_` + `COOKIEHASH`, HttpOnly, one hour | not set | cleared when the test ends |
 
 **v0.2 data:** no new option, table or cookie. The session record (option `perfconflict_sessions`) gains `mode` (`search` or `manual`; a record without it is `search`), `off` (plugin files turned off by hand) and `toggles` (at most 100 entries of plugin file, on or off, time). The last result gains `mode`. Plugin files and times are not personal data. Records last at most one hour, so no migration is needed; a v0.1 record is read as `search`. Removed on uninstall with the options above.

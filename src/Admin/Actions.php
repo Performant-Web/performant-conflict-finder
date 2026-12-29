@@ -197,7 +197,7 @@ final class Actions {
 	 * @return never
 	 */
 	public static function finish( string $code ): void {
-		wp_safe_redirect( admin_url( 'tools.php?page=performant-plugin-conflict-finder&perfconflict_notice=' . $code ) );
+		wp_safe_redirect( admin_url( 'tools.php?page=performant-conflict-finder&perfconflict_notice=' . $code ) );
 		exit;
 	}
 

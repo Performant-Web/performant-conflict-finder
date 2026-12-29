@@ -40,11 +40,11 @@ final class Requirements {
 		$unmet = array();
 		if ( version_compare( $php_version, self::MIN_PHP, '<' ) ) {
 			/* translators: 1: required PHP version, 2: running PHP version. */
-			$unmet[] = sprintf( __( 'Performant Plugin Conflict Finder needs PHP %1$s or newer; this site runs %2$s.', 'performant-plugin-conflict-finder' ), self::MIN_PHP, $php_version );
+			$unmet[] = sprintf( __( 'Performant Conflict Finder needs PHP %1$s or newer; this site runs %2$s.', 'performant-conflict-finder' ), self::MIN_PHP, $php_version );
 		}
 		if ( version_compare( self::release( $wp_version ), self::MIN_WP, '<' ) ) {
 			/* translators: 1: required WordPress version, 2: running WordPress version. */
-			$unmet[] = sprintf( __( 'Performant Plugin Conflict Finder needs WordPress %1$s or newer; this site runs %2$s.', 'performant-plugin-conflict-finder' ), self::MIN_WP, $wp_version );
+			$unmet[] = sprintf( __( 'Performant Conflict Finder needs WordPress %1$s or newer; this site runs %2$s.', 'performant-conflict-finder' ), self::MIN_WP, $wp_version );
 		}
 		return $unmet;
 	}

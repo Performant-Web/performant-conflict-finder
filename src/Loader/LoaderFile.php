@@ -16,7 +16,7 @@ final class LoaderFile {
 	/**
 	 * The loader's first comment line. Finding it is how we know a file in mu-plugins is ours.
 	 */
-	private const MARKER = '// Performant Plugin Conflict Finder loader. Remove it only with the plugin\'s own button or by deactivating the plugin.';
+	private const MARKER = '// Performant Conflict Finder loader. Remove it only with the plugin\'s own button or by deactivating the plugin.';
 
 	/**
 	 * Where the loader template ships, relative to the plugin folder.
@@ -29,7 +29,7 @@ final class LoaderFile {
 	 * @return string
 	 */
 	public static function path(): string {
-		return WPMU_PLUGIN_DIR . '/performant-plugin-conflict-finder-loader.php';
+		return WPMU_PLUGIN_DIR . '/performant-conflict-finder-loader.php';
 	}
 
 	/**

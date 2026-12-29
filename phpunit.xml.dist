@@ -7,7 +7,7 @@
 	convertDeprecationsToExceptions="true"
 	>
 	<testsuites>
-		<testsuite name="performant-plugin-conflict-finder">
+		<testsuite name="performant-conflict-finder">
 			<directory suffix="Test.php">tests/phpunit</directory>
 		</testsuite>
 	</testsuites>

@@ -22,8 +22,8 @@ import {
 // The orphan case can't remove our plugin's folder here: in the dev stack it is a bind mount the stack's root
 // can't write to. So the installed loader's one check is pointed at a main file that doesn't exist, which runs
 // the same branch as a deleted plugin, and is pointed back afterwards.
-const LOADER = 'wp-content/mu-plugins/performant-plugin-conflict-finder-loader.php';
-const MISSING_BASENAME = 'performant-plugin-conflict-finder/orphan-check-missing.php';
+const LOADER = 'wp-content/mu-plugins/performant-conflict-finder-loader.php';
+const MISSING_BASENAME = 'performant-conflict-finder/orphan-check-missing.php';
 
 function loaderExists(): boolean {
 	return testsCli( `test -e ${ LOADER } && echo yes || echo no` ).trim() === 'yes';
@@ -110,7 +110,7 @@ test.describe( 'Lifecycle: deactivation during a test, and an orphaned loader', 
 
 			const log = readDebugLog();
 			expect( ourLogLines( log ), 'debug.log lines from our files' ).toEqual( [] );
-			expect( log.split( '\n' ).filter( ( line ) => line.includes( 'performant-plugin-conflict-finder-loader' ) ), 'debug.log lines from the loader' ).toEqual( [] );
+			expect( log.split( '\n' ).filter( ( line ) => line.includes( 'performant-conflict-finder-loader' ) ), 'debug.log lines from the loader' ).toEqual( [] );
 			expect( activePluginsRaw(), 'the saved list is unchanged' ).toBe( before );
 
 			if ( writable ) {

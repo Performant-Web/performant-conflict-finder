@@ -57,13 +57,13 @@ services:
         // database layer is WordPress's own.
         define( 'QM_DB_SYMLINK', false );
     volumes:
-      - .:/var/www/html/wp-content/plugins/performant-plugin-conflict-finder
+      - .:/var/www/html/wp-content/plugins/performant-conflict-finder
       # The image's Composer tools, filled by bin/dev from /opt/perfcron/vendor,
       # so the checkout needs no composer install (and no network).
-      - vendor:/var/www/html/wp-content/plugins/performant-plugin-conflict-finder/vendor
+      - vendor:/var/www/html/wp-content/plugins/performant-conflict-finder/vendor
       # The same for node_modules: links into /opt/perfcron/node_modules, for
       # Playwright (bin/check).
-      - node_modules:/var/www/html/wp-content/plugins/performant-plugin-conflict-finder/node_modules
+      - node_modules:/var/www/html/wp-content/plugins/performant-conflict-finder/node_modules
 
 volumes:
   vendor:

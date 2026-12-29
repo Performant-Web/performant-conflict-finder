@@ -9,7 +9,7 @@ import { perfHarness, perfSamples } from '../utils/debug-log';
 // quarters' means, see addedMs) is measured and attached as frontend-zero-times.txt on every run
 // but not asserted: wall-clock time is not a PR gate, it is read as a nightly trend and before a
 // release (factory DECISIONS row 109). Admin screens other than ours, logged in, add no query either.
-const PLUGIN = 'performant-plugin-conflict-finder/performant-plugin-conflict-finder';
+const PLUGIN = 'performant-conflict-finder/performant-conflict-finder';
 const RUNS = 50;
 const ADMIN_RUNS = 10;
 const ROUNDS = 5;

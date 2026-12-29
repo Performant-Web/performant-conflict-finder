@@ -5,7 +5,7 @@ import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 // core screens (and WooCommerce's settings, when it is active) carry nothing of ours: no element
 // with our prefix (our notices carry data-perfconflict-notice), no notice that mentions the plugin, and
 // no admin-bar node of ours. Our notices belong on our own screen only.
-const PLUGIN = 'performant-plugin-conflict-finder/performant-plugin-conflict-finder';
+const PLUGIN = 'performant-conflict-finder/performant-conflict-finder';
 const SCREENS = [ 'index.php', 'edit.php', 'edit.php?post_type=page', 'plugins.php', 'options-general.php', 'upload.php', 'users.php' ];
 const WOOCOMMERCE_SCREEN = 'admin.php?page=wc-settings';
 const MENTIONS = /conflict finder|performant/i;

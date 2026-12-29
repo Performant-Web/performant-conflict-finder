@@ -8,7 +8,7 @@ import { mainFlow, setPluginStatus } from '../utils/main-flow';
 // allowed. The test-only mu-plugin tests/e2e/fixtures/outbound-logger.php notes every
 // pre_http_request with its call stack. On the front end, the browser asks no other host with the
 // plugin active than it does with the plugin inactive.
-const OURS = 'plugins/performant-plugin-conflict-finder/';
+const OURS = 'plugins/performant-conflict-finder/';
 
 test.describe( 'Org pain suite: no outbound requests', () => {
 	test.describe.configure( { timeout: 300_000 } );

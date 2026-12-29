@@ -7,7 +7,7 @@ import { MARKER, activateFixtures, answer, installLoader, onStep, removeFixtures
 const FIXTURES = [ MARKER, 'perfconflict-fixture-base', 'perfconflict-fixture-addon' ];
 
 function checksum(): Record< string, string > {
-	return JSON.parse( testsCli( 'wp eval-file wp-content/plugins/performant-plugin-conflict-finder/tests/e2e/fixtures/db-checksum.php --skip-plugins --skip-themes' ) );
+	return JSON.parse( testsCli( 'wp eval-file wp-content/plugins/performant-conflict-finder/tests/e2e/fixtures/db-checksum.php --skip-plugins --skip-themes' ) );
 }
 
 test.describe( 'No data change', () => {

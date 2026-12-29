@@ -32,7 +32,7 @@ tests_add_filter(
 		if ( file_exists( $perfconflict_woocommerce ) ) {
 			require $perfconflict_woocommerce;
 		}
-		require dirname( __DIR__, 2 ) . '/performant-plugin-conflict-finder.php';
+		require dirname( __DIR__, 2 ) . '/performant-conflict-finder.php';
 	}
 );
 

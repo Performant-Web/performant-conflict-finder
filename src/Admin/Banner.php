@@ -72,20 +72,20 @@ final class Banner {
 			'step_key' => $key,
 		);
 		?>
-		<div class="notice notice-warning inline perfconflict-banner" role="region" aria-label="<?php esc_attr_e( 'Conflict test', 'performant-plugin-conflict-finder' ); ?>">
+		<div class="notice notice-warning inline perfconflict-banner" role="region" aria-label="<?php esc_attr_e( 'Conflict test', 'performant-conflict-finder' ); ?>">
 			<p>
 				<strong>
 					<?php
 					/* translators: 1: plugins switched on, 2: all plugins, 3: step number. */
-					echo esc_html( sprintf( __( 'Testing: %1$d of %2$d plugins on (step %3$d)', 'performant-plugin-conflict-finder' ), $on, $total, $step ) );
+					echo esc_html( sprintf( __( 'Testing: %1$d of %2$d plugins on (step %3$d)', 'performant-conflict-finder' ), $on, $total, $step ) );
 					?>
 				</strong>
 			</p>
 			<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
 				<?php
-				self::form( $url, 'perfconflict_answer', __( 'Still broken', 'performant-plugin-conflict-finder' ), 'button-primary', $broken, 'perfconflict_answer' );
-				self::form( $url, 'perfconflict_answer', __( 'Fixed', 'performant-plugin-conflict-finder' ), 'button-primary', $fixed, 'perfconflict_answer' );
-				self::form( $url, 'perfconflict_end', __( 'End test', 'performant-plugin-conflict-finder' ), 'button-secondary', array(), 'perfconflict_end' );
+				self::form( $url, 'perfconflict_answer', __( 'Still broken', 'performant-conflict-finder' ), 'button-primary', $broken, 'perfconflict_answer' );
+				self::form( $url, 'perfconflict_answer', __( 'Fixed', 'performant-conflict-finder' ), 'button-primary', $fixed, 'perfconflict_answer' );
+				self::form( $url, 'perfconflict_end', __( 'End test', 'performant-conflict-finder' ), 'button-secondary', array(), 'perfconflict_end' );
 				?>
 			</div>
 		</div>
@@ -102,19 +102,19 @@ final class Banner {
 	 */
 	private static function render_manual( string $url, int $on, int $total, string $key ): void {
 		?>
-		<div class="notice notice-warning inline perfconflict-banner" role="region" aria-label="<?php esc_attr_e( 'Conflict test', 'performant-plugin-conflict-finder' ); ?>">
+		<div class="notice notice-warning inline perfconflict-banner" role="region" aria-label="<?php esc_attr_e( 'Conflict test', 'performant-conflict-finder' ); ?>">
 			<p>
 				<strong>
 					<?php
 					/* translators: 1: plugins switched on, 2: all plugins. */
-					echo esc_html( sprintf( __( 'Testing by hand: %1$d of %2$d plugins on', 'performant-plugin-conflict-finder' ), $on, $total ) );
+					echo esc_html( sprintf( __( 'Testing by hand: %1$d of %2$d plugins on', 'performant-conflict-finder' ), $on, $total ) );
 					?>
 				</strong>
 			</p>
 			<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
 				<?php
-				self::form( $url, 'perfconflict_mark', __( 'Fixed', 'performant-plugin-conflict-finder' ), 'button-primary', array( 'step_key' => $key ), 'perfconflict_mark' );
-				self::form( $url, 'perfconflict_end', __( 'End test', 'performant-plugin-conflict-finder' ), 'button-secondary', array(), 'perfconflict_end' );
+				self::form( $url, 'perfconflict_mark', __( 'Fixed', 'performant-conflict-finder' ), 'button-primary', array( 'step_key' => $key ), 'perfconflict_mark' );
+				self::form( $url, 'perfconflict_end', __( 'End test', 'performant-conflict-finder' ), 'button-secondary', array(), 'perfconflict_end' );
 				?>
 			</div>
 		</div>
@@ -156,7 +156,7 @@ final class Banner {
 		$bar->add_node(
 			array(
 				'id'    => 'perfconflict-end',
-				'title' => esc_html__( 'Testing: end', 'performant-plugin-conflict-finder' ),
+				'title' => esc_html__( 'Testing: end', 'performant-conflict-finder' ),
 				'href'  => home_url( '/?perfconflict_end=1' ),
 			)
 		);

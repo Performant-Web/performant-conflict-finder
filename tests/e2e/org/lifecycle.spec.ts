@@ -8,7 +8,7 @@ import { mainFlow, setPluginStatus } from '../utils/main-flow';
 // the plugin's folder is this checkout, which deleting would remove. When the plugin can keep its
 // data on uninstall, the PR that adds the choice adds a second run with it ticked.
 function leftovers(): string[] {
-	return JSON.parse( testsCli( 'wp eval-file wp-content/plugins/performant-plugin-conflict-finder/tests/e2e/fixtures/leftovers.php' ) );
+	return JSON.parse( testsCli( 'wp eval-file wp-content/plugins/performant-conflict-finder/tests/e2e/fixtures/leftovers.php' ) );
 }
 
 test.describe( 'Org pain suite: lifecycle', () => {
@@ -25,7 +25,7 @@ test.describe( 'Org pain suite: lifecycle', () => {
 		await mainFlow( { browser, page, admin, editor, requestUtils } );
 
 		await setPluginStatus( requestUtils, 'inactive' );
-		expect( wpCli( 'plugin uninstall performant-plugin-conflict-finder --skip-delete' ) ).toContain( 'Success' );
+		expect( wpCli( 'plugin uninstall performant-conflict-finder --skip-delete' ) ).toContain( 'Success' );
 
 		expect( ourLogLines( readDebugLog() ), 'debug.log lines from our files' ).toEqual( [] );
 		expect( leftovers(), 'nothing with our prefix after uninstall (QUALITY §3.1)' ).toEqual( [] );

@@ -324,9 +324,9 @@ class NoteTest extends TestCase {
 			implode(
 				"\n",
 				array(
-					'Performant Plugin Conflict Finder result',
+					'Performant Conflict Finder result',
 					'Site: http://example.org',
-					'WordPress 6.9, PHP 8.3, Performant Plugin Conflict Finder 0.1.0',
+					'WordPress 6.9, PHP 8.3, Performant Conflict Finder 0.1.0',
 					"Date: $date",
 					'Result: Found it: Alpha 1.0.',
 					'Steps:',
@@ -344,7 +344,7 @@ class NoteTest extends TestCase {
 		$env              = $this->environment();
 		$env['multisite'] = true;
 		$this->assertStringContainsString(
-			'Performant Plugin Conflict Finder 0.1.0, multisite',
+			'Performant Conflict Finder 0.1.0, multisite',
 			Note::text( $this->culprit_record(), $env )
 		);
 	}

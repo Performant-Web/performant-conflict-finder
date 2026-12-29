@@ -1,7 +1,7 @@
 import { test, expect } from '@wordpress/e2e-test-utils-playwright';
 import { clearDebugLog, ourLogLines, readDebugLog, testsCli } from './utils/debug-log';
 
-const SLUG = 'performant-plugin-conflict-finder';
+const SLUG = 'performant-conflict-finder';
 // The plugin's file, as WordPress keys it. The Plugins screen's data-slug and the test utils' plugin map are
 // both built from the plugin's name, and the name is not always the slug ("… for WooCommerce").
 const PLUGIN = `${ SLUG }/${ SLUG }`;

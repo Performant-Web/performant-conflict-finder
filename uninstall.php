@@ -16,7 +16,7 @@ if ( ! defined( 'PERFCONFLICT_DIR' ) ) {
 	define( 'PERFCONFLICT_DIR', __DIR__ );
 }
 if ( ! defined( 'PERFCONFLICT_FILE' ) ) {
-	define( 'PERFCONFLICT_FILE', __DIR__ . '/performant-plugin-conflict-finder.php' );
+	define( 'PERFCONFLICT_FILE', __DIR__ . '/performant-conflict-finder.php' );
 }
 
 require_once __DIR__ . '/src/Autoloader.php';

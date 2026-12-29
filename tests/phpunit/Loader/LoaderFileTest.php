@@ -18,7 +18,7 @@ class LoaderFileTest extends WP_UnitTestCase {
 	public function test_path_is_in_mu_plugins() {
 		$path = LoaderFile::path();
 		$this->assertStringStartsWith( WPMU_PLUGIN_DIR, $path );
-		$this->assertStringEndsWith( '/performant-plugin-conflict-finder-loader.php', $path );
+		$this->assertStringEndsWith( '/performant-conflict-finder-loader.php', $path );
 	}
 
 	public function test_contents_carry_the_marker_and_no_placeholders() {

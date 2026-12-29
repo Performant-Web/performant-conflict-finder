@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 // wp-content/debug.log of the site under test, read and cleared through wp-env's tests-cli
 // container, or directly when the tests run inside the site's own container (bin/check sets
 // PERFCONFLICT_WP_ROOT to the WordPress folder).
-const PLUGIN_PATH = 'plugins/performant-plugin-conflict-finder/';
+const PLUGIN_PATH = 'plugins/performant-conflict-finder/';
 
 export function testsCli( script: string ): string {
 	const options = { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'ignore' ] } as const;
@@ -22,7 +22,7 @@ export function clearDebugLog(): void {
 export function deliberateNotice( on: boolean ): void {
 	testsCli(
 		on
-			? 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/performant-plugin-conflict-finder/tests/e2e/fixtures/deliberate-notice-loader.php wp-content/mu-plugins/perfconflict-deliberate-notice.php'
+			? 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/performant-conflict-finder/tests/e2e/fixtures/deliberate-notice-loader.php wp-content/mu-plugins/perfconflict-deliberate-notice.php'
 			: 'rm -f wp-content/mu-plugins/perfconflict-deliberate-notice.php'
 	);
 }
@@ -48,7 +48,7 @@ export function ourLogLines( log: string ): string[] {
 export function perfHarness( action: 'on' | 'off' ): void {
 	testsCli(
 		action === 'on'
-			? 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/performant-plugin-conflict-finder/tests/e2e/fixtures/perf-mu-plugin.php wp-content/mu-plugins/perfconflict-perf.php && rm -f wp-content/perfconflict-perf.json'
+			? 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/performant-conflict-finder/tests/e2e/fixtures/perf-mu-plugin.php wp-content/mu-plugins/perfconflict-perf.php && rm -f wp-content/perfconflict-perf.json'
 			: 'rm -f wp-content/mu-plugins/perfconflict-perf.php wp-content/perfconflict-perf.json'
 	);
 }
@@ -66,7 +66,7 @@ export function perfSamples(): Record< string, { queries: number; query_ms: numb
 export function outboundLogger( action: 'on' | 'off' ): void {
 	testsCli(
 		action === 'on'
-			? 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/performant-plugin-conflict-finder/tests/e2e/fixtures/outbound-logger.php wp-content/mu-plugins/perfconflict-outbound.php && rm -f wp-content/perfconflict-outbound.jsonl'
+			? 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/performant-conflict-finder/tests/e2e/fixtures/outbound-logger.php wp-content/mu-plugins/perfconflict-outbound.php && rm -f wp-content/perfconflict-outbound.jsonl'
 			: 'rm -f wp-content/mu-plugins/perfconflict-outbound.php wp-content/perfconflict-outbound.jsonl'
 	);
 }
@@ -111,7 +111,7 @@ export function wpCli( command: string ): string {
 export function securityProbe( action: 'on' | 'off' ): void {
 	testsCli(
 		action === 'on'
-			? 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/performant-plugin-conflict-finder/tests/e2e/fixtures/security-probe.php wp-content/mu-plugins/perfconflict-security-probe.php'
+			? 'mkdir -p wp-content/mu-plugins && cp wp-content/plugins/performant-conflict-finder/tests/e2e/fixtures/security-probe.php wp-content/mu-plugins/perfconflict-security-probe.php'
 			: 'rm -f wp-content/mu-plugins/perfconflict-security-probe.php'
 	);
 }

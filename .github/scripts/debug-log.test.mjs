@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { problems, checkLogs } from './debug-log.mjs';
 
-const OURS = '/var/www/html/wp-content/plugins/performant-plugin-conflict-finder/src/Plugin.php';
+const OURS = '/var/www/html/wp-content/plugins/performant-conflict-finder/src/Plugin.php';
 const OTHER = '/var/www/html/wp-content/plugins/action-scheduler/classes/ActionScheduler.php';
 const line = ( kind, file, msg = 'Undefined variable $x' ) => `[07-Dec-2026 10:00:00 UTC] PHP ${ kind }:  ${ msg } in ${ file } on line 12`;
 
@@ -28,7 +28,7 @@ test( 'a fatal error anywhere is a problem', () => {
 } );
 
 test( 'the e2e test\'s deliberate notice is not a problem', () => {
-	const deliberate = line( 'Notice', '/var/www/html/wp-content/plugins/performant-plugin-conflict-finder/tests/e2e/fixtures/deliberate-notice.php', 'perfconflict-deliberate-notice: the e2e debug.log check must catch this' );
+	const deliberate = line( 'Notice', '/var/www/html/wp-content/plugins/performant-conflict-finder/tests/e2e/fixtures/deliberate-notice.php', 'perfconflict-deliberate-notice: the e2e debug.log check must catch this' );
 	assert.deepEqual( problems( deliberate ), [] );
 } );
 

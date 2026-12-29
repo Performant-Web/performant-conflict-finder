@@ -50,14 +50,14 @@ final class LoaderInstaller {
 			wp_mkdir_p( $dir );
 		}
 		if ( self::FOREIGN === self::status() ) {
-			return new WP_Error( 'perfconflict_foreign_file', __( 'A file with the loader\'s name is already in the must-use folder, and it is not ours. It was left as it is.', 'performant-plugin-conflict-finder' ), array( 'path' => $path ) );
+			return new WP_Error( 'perfconflict_foreign_file', __( 'A file with the loader\'s name is already in the must-use folder, and it is not ours. It was left as it is.', 'performant-conflict-finder' ), array( 'path' => $path ) );
 		}
 
 		$contents = LoaderFile::contents();
 		if ( ! wp_is_writable( $dir ) || ! self::write_whole( $path, $contents ) ) {
 			return new WP_Error(
 				'perfconflict_not_writable',
-				__( 'The must-use folder can\'t be written to.', 'performant-plugin-conflict-finder' ),
+				__( 'The must-use folder can\'t be written to.', 'performant-conflict-finder' ),
 				array(
 					'path'     => $path,
 					'contents' => $contents,

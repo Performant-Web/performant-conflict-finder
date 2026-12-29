@@ -6,4 +6,4 @@
  * @package Performant\ConflictFinder
  */
 
-require WP_PLUGIN_DIR . '/performant-plugin-conflict-finder/tests/e2e/fixtures/deliberate-notice.php';
+require WP_PLUGIN_DIR . '/performant-conflict-finder/tests/e2e/fixtures/deliberate-notice.php';

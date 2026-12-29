@@ -47,7 +47,7 @@ class PluginLoadsTest extends WP_UnitTestCase {
 		do_action( 'admin_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A core hook.
 		$found = '';
 		foreach ( \WP_Privacy_Policy_Content::get_suggested_policy_text() as $entry ) {
-			if ( 'Performant Plugin Conflict Finder' === $entry['plugin_name'] ) {
+			if ( 'Performant Conflict Finder' === $entry['plugin_name'] ) {
 				$found = $entry['policy_text'];
 			}
 		}
@@ -64,7 +64,7 @@ class PluginLoadsTest extends WP_UnitTestCase {
 		do_action( 'admin_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- A core hook.
 		$found = '';
 		foreach ( \WP_Privacy_Policy_Content::get_suggested_policy_text() as $entry ) {
-			if ( 'Performant Plugin Conflict Finder' === $entry['plugin_name'] ) {
+			if ( 'Performant Conflict Finder' === $entry['plugin_name'] ) {
 				$found = $entry['policy_text'];
 			}
 		}

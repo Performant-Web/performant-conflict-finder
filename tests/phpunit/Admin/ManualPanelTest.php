@@ -78,7 +78,7 @@ class ManualPanelTest extends WP_UnitTestCase {
 		$this->assertSame( 1, substr_count( $html, 'name="to" value="on"' ) );
 		$this->assertSame( 1, substr_count( $html, 'name="to" value="off"' ) );
 		$this->assertSame( 1, substr_count( $html, 'Kept on' ) );
-		$this->assertLessThan( strpos( $html, 'Plugin Conflict Finder' ), strpos( $html, 'Fixture: base' ) );
+		$this->assertLessThan( strpos( $html, 'Performant Conflict Finder' ), strpos( $html, 'Fixture: base' ) );
 		$this->assertLessThan( strpos( $html, 'Fixture: marker' ), strpos( $html, 'Fixture: base' ) );
 	}
 

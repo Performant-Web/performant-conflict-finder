@@ -70,7 +70,7 @@ jobs:
           client-id: ${{ vars.AGENT_CLIENT_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-conflict-finder,factory
+          repositories: performant-plugin-conflict-finder,factory # the GitHub repo name until Mike renames it
           permission-contents: read
           permission-issues: read
           permission-pull-requests: read

@@ -3,7 +3,7 @@ import { MARKER, SCREEN, activateFixtures, endTest, installLoader, removeFixture
 
 // SPEC §12 F7: the panel turns a fixture plugin off and on, and refused requests change nothing.
 const FIXTURES = [ MARKER, 'perfconflict-fixture-base' ];
-const OURS = 'performant-plugin-conflict-finder/performant-plugin-conflict-finder.php';
+const OURS = 'performant-conflict-finder/performant-conflict-finder.php';
 const MARKER_FILE = `${ MARKER }/${ MARKER }.php`;
 const ADMIN_POST = '/wp-admin/admin-post.php';
 

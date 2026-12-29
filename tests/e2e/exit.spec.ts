@@ -52,7 +52,7 @@ test.describe( 'Exits from a test', () => {
 	test.afterAll( () => {
 		testsCli( `wp user delete ${ EDITOR } --yes || true` );
 		removeFixtures( FIXTURES );
-		testsCli( 'rm -f wp-content/mu-plugins/performant-plugin-conflict-finder-loader.php' );
+		testsCli( 'rm -f wp-content/mu-plugins/performant-conflict-finder-loader.php' );
 	} );
 
 	test( 'the banner is on every admin screen, and an editor sees none', async ( { browser, page } ) => {
@@ -81,7 +81,7 @@ test.describe( 'Exits from a test', () => {
 		await startTest( page );
 		await page.goto( '/' );
 		await page.locator( '#wp-admin-bar-perfconflict-end' ).getByRole( 'menuitem' ).click();
-		await page.waitForURL( /page=performant-plugin-conflict-finder/ );
+		await page.waitForURL( /page=performant-conflict-finder/ );
 		expect( await seesMarker( page ) ).toBe( true );
 		expect( sessions() ).toHaveLength( 0 );
 	} );
@@ -96,7 +96,7 @@ test.describe( 'Exits from a test', () => {
 		expect( sessions() ).toHaveLength( 1 );
 
 		await page.goto( '/?perfconflict_end=1' );
-		await expect( page ).toHaveURL( /page=performant-plugin-conflict-finder/ );
+		await expect( page ).toHaveURL( /page=performant-conflict-finder/ );
 		expect( await cookieNames( page.context() ) ).toEqual( [] );
 		expect( sessions() ).toHaveLength( 0 );
 	} );

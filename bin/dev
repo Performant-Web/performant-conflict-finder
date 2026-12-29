@@ -36,8 +36,8 @@ cd "$ROOT"
 
 KEYS="DEV_IMAGE_TAG DB_IMAGE WP_PORT WOOCOMMERCE MULTISITE QUERY_MONITOR"
 STATE="${DEV_STATE:-$ROOT/.dev.state}"
-REPO=Performant-Web/performant-plugin-conflict-finder
-PLUGIN=/var/www/html/wp-content/plugins/performant-plugin-conflict-finder
+REPO=Performant-Web/performant-conflict-finder
+PLUGIN=/var/www/html/wp-content/plugins/performant-conflict-finder
 
 die() {
 	echo "bin/dev: $*" >&2
@@ -273,7 +273,7 @@ install_site() {
 	if wpcli plugin is-installed action-scheduler >/dev/null 2>&1; then
 		wpcli plugin activate action-scheduler "${network[@]}" >/dev/null
 	fi
-	wpcli plugin activate performant-plugin-conflict-finder "${network[@]}" >/dev/null
+	wpcli plugin activate performant-conflict-finder "${network[@]}" >/dev/null
 	# Query Monitor: in the image, for people looking at the dev site.
 	if wpcli plugin is-installed query-monitor >/dev/null 2>&1; then
 		if [ "$QUERY_MONITOR" = on ]; then

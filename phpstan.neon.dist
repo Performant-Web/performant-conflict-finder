@@ -5,7 +5,7 @@ parameters:
 	level: 8
 	phpVersion: 80000
 	paths:
-		- performant-plugin-conflict-finder.php
+		- performant-conflict-finder.php
 		- uninstall.php
 		- src
 	bootstrapFiles:

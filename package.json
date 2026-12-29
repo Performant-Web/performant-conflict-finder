@@ -1,5 +1,5 @@
 {
-	"name": "performant-plugin-conflict-finder",
+	"name": "performant-conflict-finder",
 	"private": true,
 	"description": "Find which plugin causes a problem by switching plugins off in halves, for your own session only. Nothing is saved, so visitors never see it.",
 	"license": "GPL-2.0-or-later",
@@ -8,9 +8,9 @@
 	},
 	"scripts": {
 		"env": "wp-env",
-		"test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/performant-plugin-conflict-finder vendor/bin/phpunit",
+		"test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/performant-conflict-finder vendor/bin/phpunit",
 		"test:e2e": "playwright test",
-		"dist": "rm -rf dist && mkdir -p dist/performant-plugin-conflict-finder && rsync -a --exclude-from=.distignore ./ dist/performant-plugin-conflict-finder/"
+		"dist": "rm -rf dist && mkdir -p dist/performant-conflict-finder && rsync -a --exclude-from=.distignore ./ dist/performant-conflict-finder/"
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.66.1",

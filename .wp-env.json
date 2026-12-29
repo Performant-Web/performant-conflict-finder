@@ -4,7 +4,7 @@
 	"phpVersion": "8.3",
 	"plugins": [],
 	"mappings": {
-		"wp-content/plugins/performant-plugin-conflict-finder": "."
+		"wp-content/plugins/performant-conflict-finder": "."
 	},
 	"config": {
 		"WP_DEBUG": true,

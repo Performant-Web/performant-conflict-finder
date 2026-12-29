@@ -2,18 +2,18 @@ import { expect, type Page } from '@playwright/test';
 import { testsCli } from './debug-log';
 
 // Drives a test from Tools → Conflict Finder, as a tester would, for the specs of SPEC §12.
-export const SCREEN = '/wp-admin/tools.php?page=performant-plugin-conflict-finder';
+export const SCREEN = '/wp-admin/tools.php?page=performant-conflict-finder';
 export const MARKER = 'perfconflict-fixture-marker';
 const PLUGINS = 'wp-content/plugins';
-const SOURCE = `${ PLUGINS }/performant-plugin-conflict-finder/tests/fixtures/plugins`;
-const LOADER = 'wp-content/mu-plugins/performant-plugin-conflict-finder-loader.php';
+const SOURCE = `${ PLUGINS }/performant-conflict-finder/tests/fixtures/plugins`;
+const LOADER = 'wp-content/mu-plugins/performant-conflict-finder-loader.php';
 
 /** Copy the fixture plugins (tests/fixtures/plugins) into the site and activate them with ours. */
 export function activateFixtures( slugs: string[] ): void {
 	for ( const slug of slugs ) {
 		testsCli( `cp -r ${ SOURCE }/${ slug } ${ PLUGINS }/${ slug }` );
 	}
-	testsCli( `wp plugin activate ${ slugs.join( ' ' ) } performant-plugin-conflict-finder` );
+	testsCli( `wp plugin activate ${ slugs.join( ' ' ) } performant-conflict-finder` );
 }
 
 /** Slugs perfconflict-gen-001 to perfconflict-gen-<count>, the names PluginFixtures::generate() uses. */

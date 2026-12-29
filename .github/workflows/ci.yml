@@ -167,14 +167,14 @@ jobs:
       - name: Zip it
         if: steps.plan.outputs.docs-only != 'true'
         working-directory: dist
-        run: zip -qr performant-plugin-conflict-finder.zip performant-plugin-conflict-finder
+        run: zip -qr performant-conflict-finder.zip performant-conflict-finder
 
       # Everything a WordPress.org reviewer would bounce (factory WPORG.md, factory#123).
       - name: WordPress.org readiness
         if: steps.plan.outputs.docs-only != 'true'
         uses: Performant-Web/ci/.github/actions/wporg-readiness@604d698d39456c7233702d504ff9a4228e0f5fe2 # main 2026-12-28 (ci#100: npm 11)
         with:
-          zip: dist/performant-plugin-conflict-finder.zip
+          zip: dist/performant-conflict-finder.zip
 
       # wp-env's images, in the action below, come from Docker Hub.
       - name: Docker Hub mirror
@@ -184,8 +184,8 @@ jobs:
       - uses: wordpress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         if: steps.plan.outputs.docs-only != 'true'
         with:
-          build-dir: ./dist/performant-plugin-conflict-finder
-          slug: performant-plugin-conflict-finder
+          build-dir: ./dist/performant-conflict-finder
+          slug: performant-conflict-finder
 
   # factory#305: once every leg is green, ask review.yml (as it is on main) to
   # review this PR. Only for PRs from this repo: a fork PR's token can't

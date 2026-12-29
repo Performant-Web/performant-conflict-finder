@@ -35,7 +35,7 @@ ROOT="$(cd "$ROOT" && pwd)"
 cd "$ROOT"
 
 LOGS="${DEV_LOGS:-$ROOT/.check-logs}"
-PLUGIN=/var/www/html/wp-content/plugins/performant-plugin-conflict-finder
+PLUGIN=/var/www/html/wp-content/plugins/performant-conflict-finder
 DEBUG_LOG=/var/www/html/wp-content/debug.log
 # WP-CLI runs at PHP's 128 MB default, and with WooCommerce loaded (WOOCOMMERCE=on)
 # it runs out of memory in the middle of a check. Every WP-CLI call here gets 512 MB
@@ -312,7 +312,7 @@ restore_single_site() {
 trap restore_single_site EXIT
 wpr db reset --yes >/dev/null &&
 	wpr core multisite-install --url=http://localhost --title="Multisite e2e" --admin_user=admin --admin_password=password --admin_email=admin@example.com --skip-email >/dev/null &&
-	wpr plugin activate performant-plugin-conflict-finder --network >/dev/null || exit 1
+	wpr plugin activate performant-conflict-finder --network >/dev/null || exit 1
 chown -R www-data:www-data /var/www/html/wp-content/uploads 2>/dev/null
 cd - >/dev/null'
 
@@ -357,7 +357,7 @@ check_budget() {
 		as=action_scheduler_migration_status
 		had=0; start=$(w option get $as 2>/dev/null) && had=1
 		restore() {
-			w plugin activate performant-plugin-conflict-finder $net --quiet
+			w plugin activate performant-conflict-finder $net --quiet
 			if [ "$had" = 1 ]; then w option update $as "$start" --quiet; else w option delete $as --quiet >/dev/null 2>&1 || true; fi
 		}
 		trap restore EXIT
@@ -365,7 +365,7 @@ check_budget() {
 		settle
 		on=$(lower)
 		hooks
-		w plugin deactivate performant-plugin-conflict-finder $net --skip-plugins=action-scheduler --quiet
+		w plugin deactivate performant-conflict-finder $net --skip-plugins=action-scheduler --quiet
 		settle
 		off=$(lower)
 		hooks
@@ -394,15 +394,15 @@ check_plugin_check() {
 "'set -e
 		w() { wp_in_stack "$@"; }
 		P=/var/www/html/wp-content/plugins
-		D=$P/performant-plugin-conflict-finder-dist
+		D=$P/performant-conflict-finder-dist
 		net=""; [ "$(w eval "echo is_multisite() ? 1 : 0;")" = 1 ] && net=--network
 		rm -rf "$D" && mkdir -p "$D"
 		tar -cf - --exclude-from=.distignore . | tar -C "$D" -xf -
 		chown -R www-data:www-data "$D"
-		trap "w plugin deactivate plugin-check performant-plugin-conflict-finder-dist $net --quiet 2>/dev/null; rm -rf $D; w plugin activate performant-plugin-conflict-finder $net --quiet" EXIT
-		w plugin deactivate performant-plugin-conflict-finder $net --quiet
-		w plugin activate plugin-check performant-plugin-conflict-finder-dist $net --quiet
-		w plugin check performant-plugin-conflict-finder-dist --slug=performant-plugin-conflict-finder --format=json --require=$P/plugin-check/cli.php > /tmp/perfcron-plugin-check.txt || true
+		trap "w plugin deactivate plugin-check performant-conflict-finder-dist $net --quiet 2>/dev/null; rm -rf $D; w plugin activate performant-conflict-finder $net --quiet" EXIT
+		w plugin deactivate performant-conflict-finder $net --quiet
+		w plugin activate plugin-check performant-conflict-finder-dist $net --quiet
+		w plugin check performant-conflict-finder-dist --slug=performant-conflict-finder --format=json --require=$P/plugin-check/cli.php > /tmp/perfcron-plugin-check.txt || true
 		node .github/scripts/plugin-check.mjs /tmp/perfcron-plugin-check.txt'
 	line="$(grep -m1 '^plugin check:' "$LOGS/plugin-check.log" || tail -n1 "$LOGS/plugin-check.log")"
 	line="${line#plugin check: }"
@@ -502,8 +502,8 @@ main() {
 		printf '%s\n' "${changed[@]}" >"$LOGS/changed-files.txt"
 		mapfile -t php < <(printf '%s\n' "${changed[@]}" | grep -E '\.php$' || true)
 		# PHPCS's and PHPStan's own file lists (phpcs.xml.dist, phpstan.neon.dist).
-		mapfile -t lintable < <(printf '%s\n' "${php[@]}" | grep -E '^(performant-plugin-conflict-finder\.php|uninstall\.php|src/|tests/phpunit/)' || true)
-		mapfile -t analysable < <(printf '%s\n' "${php[@]}" | grep -E '^(performant-plugin-conflict-finder\.php|uninstall\.php|src/)' || true)
+		mapfile -t lintable < <(printf '%s\n' "${php[@]}" | grep -E '^(performant-conflict-finder\.php|uninstall\.php|src/|tests/phpunit/)' || true)
+		mapfile -t analysable < <(printf '%s\n' "${php[@]}" | grep -E '^(performant-conflict-finder\.php|uninstall\.php|src/)' || true)
 
 		if [ ${#lintable[@]} -gt 0 ]; then check_phpcs "${lintable[@]}"; else skip PHPCS "no changed PHP files"; fi
 		if [ ${#analysable[@]} -gt 0 ]; then check_phpstan "${analysable[@]}"; else skip PHPStan "no changed files in its paths"; fi

@@ -6,7 +6,7 @@ import { MARKER, activateFixtures, endTest, removeFixtures, startTest } from './
 // SPEC F2, §11, §12 cache-bypass: with a page cache in front of WordPress, a test request is stored by
 // nothing, so no visitor is served the tester's page (§6.3). The cache is a test-only drop-in.
 const FIXTURES = [ MARKER ];
-const DROPIN = 'wp-content/plugins/performant-plugin-conflict-finder/tests/e2e/fixtures/page-cache-dropin.php';
+const DROPIN = 'wp-content/plugins/performant-conflict-finder/tests/e2e/fixtures/page-cache-dropin.php';
 const CACHE_DIR = 'wp-content/cache/perfconflict-e2e';
 const BEFORE = '/?perfconflict_e2e=before';
 const DURING = '/?perfconflict_e2e=during';

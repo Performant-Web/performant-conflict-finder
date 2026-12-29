@@ -7,7 +7,7 @@ import { SCREEN } from './utils/conflict-test';
 // as the tester sees them on Tools → Conflict Finder. "Written whole" (temporary file, then rename) is proven
 // by LoaderInstallerTest; here we check the result.
 const DIR = 'wp-content/mu-plugins';
-const LOADER = `${ DIR }/performant-plugin-conflict-finder-loader.php`;
+const LOADER = `${ DIR }/performant-conflict-finder-loader.php`;
 const ADMIN_POST = '/wp-admin/admin-post.php';
 const FOREIGN_LINE = '// Somebody elses file with our name.';
 const FOREIGN_NOTICE = 'A file with the loader\'s name is already in the must-use folder, and it is not ours. It was left as it is.';
@@ -113,7 +113,7 @@ test.describe( 'Loader install', () => {
 
 			await expect( page.getByText( 'The must-use folder can\'t be written to.' ) ).toBeVisible();
 			await expect( page.locator( '.notice textarea' ) ).toHaveValue( expectedContents() );
-			await expect( page.getByText( /^Save this as .*performant-plugin-conflict-finder-loader\.php to install it by hand\.$/ ) ).toBeVisible();
+			await expect( page.getByText( /^Save this as .*performant-conflict-finder-loader\.php to install it by hand\.$/ ) ).toBeVisible();
 			await expect( startButton( page ) ).toBeDisabled();
 		} finally {
 			testsCli( `chmod ${ originalMode } ${ DIR }` );

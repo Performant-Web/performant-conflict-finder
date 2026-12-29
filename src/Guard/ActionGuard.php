@@ -124,7 +124,7 @@ final class ActionGuard {
 			if ( in_array( $action, self::CHANGING_ACTIONS, true ) ) {
 				$end = esc_url( home_url( '/?perfconflict_end=1' ) );
 				wp_die(
-					'<p>' . esc_html( self::message() ) . '</p><p><a href="' . $end . '">' . esc_html__( 'End the test', 'performant-plugin-conflict-finder' ) . '</a></p>', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+					'<p>' . esc_html( self::message() ) . '</p><p><a href="' . $end . '">' . esc_html__( 'End the test', 'performant-conflict-finder' ) . '</a></p>', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 					'',
 					array( 'response' => 403 )
 				);
@@ -155,6 +155,6 @@ final class ActionGuard {
 	 * The refusal text, F3's wording.
 	 */
 	private static function message(): string {
-		return __( 'End the test first.', 'performant-plugin-conflict-finder' );
+		return __( 'End the test first.', 'performant-conflict-finder' );
 	}
 }

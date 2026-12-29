@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<ruleset name="Performant Plugin Conflict Finder">
+<ruleset name="Performant Conflict Finder">
 	<description>WordPress Coding Standards (incl. security sniffs) and PHP 8.0+ compatibility.</description>
 
-	<file>performant-plugin-conflict-finder.php</file>
+	<file>performant-conflict-finder.php</file>
 	<file>uninstall.php</file>
 	<file>src</file>
 	<file>tests/phpunit</file>
@@ -20,7 +20,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="performant-plugin-conflict-finder"/>
+				<element value="performant-conflict-finder"/>
 			</property>
 		</properties>
 	</rule>

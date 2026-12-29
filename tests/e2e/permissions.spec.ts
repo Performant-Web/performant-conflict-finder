@@ -7,7 +7,7 @@ import { MARKER, SCREEN, activateFixtures, endTest, isMultisite, removeFixtures,
 // SPEC §12 F1, §9: the five v0.1 admin-post actions are refused for anyone but a person who may test, and
 // for anyone who sends no valid nonce. A refused request changes nothing that is stored.
 const FIXTURES = [ MARKER, 'perfconflict-fixture-base' ];
-const LOADER = 'wp-content/mu-plugins/performant-plugin-conflict-finder-loader.php';
+const LOADER = 'wp-content/mu-plugins/performant-conflict-finder-loader.php';
 const ADMIN_POST = '/wp-admin/admin-post.php';
 const ACTIONS = [ 'install', 'start', 'answer', 'end', 'keep_data' ];
 const PASSWORD = 'perfconflict-v1-perm-pass';

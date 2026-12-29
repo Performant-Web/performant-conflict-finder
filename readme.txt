@@ -1,4 +1,4 @@
-=== Performant Plugin Conflict Finder ===
+=== Performant Conflict Finder ===
 Tags: plugin conflict, troubleshooting, debug, deactivate plugins, find problem
 Requires at least: 6.8
 Tested up to: 7.2

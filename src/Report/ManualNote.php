@@ -64,17 +64,17 @@ final class ManualNote {
 			case 'manual_one':
 				return sprintf(
 					/* translators: %s: the plugin's name and version. */
-					__( 'With this plugin off the problem was fixed: %s. You found it by hand. Nothing was changed on the site.', 'performant-plugin-conflict-finder' ),
+					__( 'With this plugin off the problem was fixed: %s. You found it by hand. Nothing was changed on the site.', 'performant-conflict-finder' ),
 					self::label( (array) reset( $plugins ) )
 				);
 			case 'manual_many':
 				return sprintf(
 					/* translators: %s: the plugins' names, comma-separated. */
-					__( 'The problem was fixed with these plugins off: %s. The cause is one of them, or a combination, so no single plugin is named.', 'performant-plugin-conflict-finder' ),
+					__( 'The problem was fixed with these plugins off: %s. The cause is one of them, or a combination, so no single plugin is named.', 'performant-conflict-finder' ),
 					implode( ', ', array_map( array( self::class, 'label' ), $plugins ) )
 				);
 			case 'manual_none':
-				return __( 'The problem is gone with every plugin on, so no plugin can be named.', 'performant-plugin-conflict-finder' );
+				return __( 'The problem is gone with every plugin on, so no plugin can be named.', 'performant-conflict-finder' );
 			default:
 				return '';
 		}
@@ -96,30 +96,30 @@ final class ManualNote {
 		}
 
 		$lines = array(
-			__( 'Performant Plugin Conflict Finder result', 'performant-plugin-conflict-finder' ),
+			__( 'Performant Conflict Finder result', 'performant-conflict-finder' ),
 			/* translators: %s: the site's scheme and host. */
-			sprintf( __( 'Site: %s', 'performant-plugin-conflict-finder' ), $environment['site'] ),
+			sprintf( __( 'Site: %s', 'performant-conflict-finder' ), $environment['site'] ),
 			sprintf(
 				/* translators: 1: WordPress version, 2: PHP version, 3: this plugin's version, 4: ", multisite" or nothing. */
-				__( 'WordPress %1$s, PHP %2$s, Performant Plugin Conflict Finder %3$s%4$s', 'performant-plugin-conflict-finder' ),
+				__( 'WordPress %1$s, PHP %2$s, Performant Conflict Finder %3$s%4$s', 'performant-conflict-finder' ),
 				$environment['wp'],
 				$environment['php'],
 				$environment['plugin'],
-				$environment['multisite'] ? __( ', multisite', 'performant-plugin-conflict-finder' ) : ''
+				$environment['multisite'] ? __( ', multisite', 'performant-conflict-finder' ) : ''
 			),
 			/* translators: %s: the time the result was recorded, Y-m-d H:i. */
-			sprintf( __( 'Date: %s', 'performant-plugin-conflict-finder' ), wp_date( 'Y-m-d H:i', (int) $record['time'] ) ),
+			sprintf( __( 'Date: %s', 'performant-conflict-finder' ), wp_date( 'Y-m-d H:i', (int) $record['time'] ) ),
 			/* translators: %s: the one-line result. */
-			sprintf( __( 'Result: %s', 'performant-plugin-conflict-finder' ), self::clean( self::summary( $record ) ) ),
-			__( 'Toggles (by hand):', 'performant-plugin-conflict-finder' ),
+			sprintf( __( 'Result: %s', 'performant-conflict-finder' ), self::clean( self::summary( $record ) ) ),
+			__( 'Toggles (by hand):', 'performant-conflict-finder' ),
 		);
 		if ( $toggles && (int) $toggles[0]['n'] > 1 ) {
-			$lines[] = __( 'Earlier toggles omitted.', 'performant-plugin-conflict-finder' );
+			$lines[] = __( 'Earlier toggles omitted.', 'performant-conflict-finder' );
 		}
 		foreach ( $toggles as $toggle ) {
 			$lines[] = self::toggle_line( $toggle, $names );
 		}
-		$lines[] = __( 'Nothing on the site was changed.', 'performant-plugin-conflict-finder' );
+		$lines[] = __( 'Nothing on the site was changed.', 'performant-conflict-finder' );
 		return implode( "\n", $lines );
 	}
 
@@ -144,7 +144,7 @@ final class ManualNote {
 		}
 		return sprintf(
 			/* translators: %s: the plugin's folder name. */
-			__( 'The last plugin you turned on was %s. This is a hint, not a finding.', 'performant-plugin-conflict-finder' ),
+			__( 'The last plugin you turned on was %s. This is a hint, not a finding.', 'performant-conflict-finder' ),
 			Inventory::slug_of( (string) $last['file'] )
 		);
 	}
@@ -160,16 +160,16 @@ final class ManualNote {
 		$name = self::clean( self::name_of( (string) $toggle['file'], $names ) );
 		$line = 'on' === $toggle['to']
 			/* translators: 1: the toggle number, 2: the plugin's name. */
-			? sprintf( __( '%1$d. Turned on %2$s', 'performant-plugin-conflict-finder' ), $toggle['n'], $name )
+			? sprintf( __( '%1$d. Turned on %2$s', 'performant-conflict-finder' ), $toggle['n'], $name )
 			/* translators: 1: the toggle number, 2: the plugin's name. */
-			: sprintf( __( '%1$d. Turned off %2$s', 'performant-plugin-conflict-finder' ), $toggle['n'], $name );
+			: sprintf( __( '%1$d. Turned off %2$s', 'performant-conflict-finder' ), $toggle['n'], $name );
 		$moved = array_map(
 			fn ( string $file ): string => self::clean( self::name_of( $file, $names ) ),
 			array_values( array_filter( (array) ( $toggle['moved'] ?? array() ), static fn ( $file ): bool => is_string( $file ) ) )
 		);
 		if ( $moved ) {
 			/* translators: %s: the names of the plugins that moved with it. */
-			$line .= sprintf( __( ' (also: %s)', 'performant-plugin-conflict-finder' ), implode( ', ', $moved ) );
+			$line .= sprintf( __( ' (also: %s)', 'performant-conflict-finder' ), implode( ', ', $moved ) );
 		}
 		return $line;
 	}

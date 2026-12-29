@@ -6,4 +6,4 @@
  */
 
 define( 'COOKIEHASH', '' );
-define( 'WP_UNINSTALL_PLUGIN', 'performant-plugin-conflict-finder/performant-plugin-conflict-finder.php' );
+define( 'WP_UNINSTALL_PLUGIN', 'performant-conflict-finder/performant-conflict-finder.php' );

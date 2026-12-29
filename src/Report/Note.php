@@ -61,26 +61,26 @@ final class Note {
 			case 'culprit':
 				return sprintf(
 					/* translators: %s: the plugin's name and version. */
-					__( 'Found it: %s.', 'performant-plugin-conflict-finder' ),
+					__( 'Found it: %s.', 'performant-conflict-finder' ),
 					self::labels( $plugins, $names )
 				);
 			case 'group':
 				return sprintf(
 					/* translators: %s: the plugins' names and versions, comma-separated. */
-					__( 'These plugins depend on each other and could only be tested together: %s.', 'performant-plugin-conflict-finder' ),
+					__( 'These plugins depend on each other and could only be tested together: %s.', 'performant-conflict-finder' ),
 					self::labels( $plugins, $names )
 				);
 			case 'needs_two':
 				return sprintf(
 					/* translators: 1: the names of one half, 2: the names of the other half. */
-					__( 'Needs two plugins together: the problem stays with either half switched off. One of: %1$s. And one of: %2$s.', 'performant-plugin-conflict-finder' ),
+					__( 'Needs two plugins together: the problem stays with either half switched off. One of: %1$s. And one of: %2$s.', 'performant-conflict-finder' ),
 					self::labels( $plugins, $names, 'a' ),
 					self::labels( $plugins, $names, 'b' )
 				);
 			case 'not_a_plugin':
-				return __( 'Not a plugin: the problem remains with every optional plugin off. Likely causes: the theme, WordPress core, the server, a plugin you kept on, or a must-use plugin.', 'performant-plugin-conflict-finder' );
+				return __( 'Not a plugin: the problem remains with every optional plugin off. Likely causes: the theme, WordPress core, the server, a plugin you kept on, or a must-use plugin.', 'performant-conflict-finder' );
 			case 'nothing_to_test':
-				return __( 'Nothing to test: no optional plugin is active.', 'performant-plugin-conflict-finder' );
+				return __( 'Nothing to test: no optional plugin is active.', 'performant-conflict-finder' );
 			case 'fatal':
 				return self::fatal_summary( $record );
 			default:
@@ -116,27 +116,27 @@ final class Note {
 	public static function text( array $record, array $environment ): string {
 		$names = $record['names'] ?? array();
 		$lines = array(
-			__( 'Performant Plugin Conflict Finder result', 'performant-plugin-conflict-finder' ),
+			__( 'Performant Conflict Finder result', 'performant-conflict-finder' ),
 			/* translators: %s: the site's scheme and host. */
-			sprintf( __( 'Site: %s', 'performant-plugin-conflict-finder' ), $environment['site'] ),
+			sprintf( __( 'Site: %s', 'performant-conflict-finder' ), $environment['site'] ),
 			sprintf(
 				/* translators: 1: WordPress version, 2: PHP version, 3: this plugin's version, 4: ", multisite" or nothing. */
-				__( 'WordPress %1$s, PHP %2$s, Performant Plugin Conflict Finder %3$s%4$s', 'performant-plugin-conflict-finder' ),
+				__( 'WordPress %1$s, PHP %2$s, Performant Conflict Finder %3$s%4$s', 'performant-conflict-finder' ),
 				$environment['wp'],
 				$environment['php'],
 				$environment['plugin'],
-				$environment['multisite'] ? __( ', multisite', 'performant-plugin-conflict-finder' ) : ''
+				$environment['multisite'] ? __( ', multisite', 'performant-conflict-finder' ) : ''
 			),
 			/* translators: %s: the time the result was recorded, Y-m-d H:i. */
-			sprintf( __( 'Date: %s', 'performant-plugin-conflict-finder' ), wp_date( 'Y-m-d H:i', (int) $record['time'] ) ),
+			sprintf( __( 'Date: %s', 'performant-conflict-finder' ), wp_date( 'Y-m-d H:i', (int) $record['time'] ) ),
 			/* translators: %s: the one-line result. */
-			sprintf( __( 'Result: %s', 'performant-plugin-conflict-finder' ), self::clean( self::summary( $record ) ) ),
-			__( 'Steps:', 'performant-plugin-conflict-finder' ),
+			sprintf( __( 'Result: %s', 'performant-conflict-finder' ), self::clean( self::summary( $record ) ) ),
+			__( 'Steps:', 'performant-conflict-finder' ),
 		);
 		foreach ( self::steps( $record['history'] ?? array(), $names ) as $line ) {
 			$lines[] = $line;
 		}
-		$lines[] = __( 'Nothing on the site was changed.', 'performant-plugin-conflict-finder' );
+		$lines[] = __( 'Nothing on the site was changed.', 'performant-conflict-finder' );
 		return implode( "\n", $lines );
 	}
 
@@ -259,11 +259,11 @@ final class Note {
 	 */
 	private static function fatal_summary( array $record ): string {
 		if ( empty( $record['plugin'] ) ) {
-			return __( 'A fatal error ended the test.', 'performant-plugin-conflict-finder' );
+			return __( 'A fatal error ended the test.', 'performant-conflict-finder' );
 		}
 		return sprintf(
 			/* translators: %s: the plugin's folder name. */
-			__( 'A fatal error ended the test (in %s).', 'performant-plugin-conflict-finder' ),
+			__( 'A fatal error ended the test (in %s).', 'performant-conflict-finder' ),
 			Inventory::slug_of( (string) $record['plugin'] )
 		);
 	}
@@ -291,7 +291,7 @@ final class Note {
 		if ( 0 === $entry['step'] ) {
 			$off = sprintf(
 				/* translators: %d: how many optional plugins were switched off. */
-				__( 'all optional plugins (%d)', 'performant-plugin-conflict-finder' ),
+				__( 'all optional plugins (%d)', 'performant-conflict-finder' ),
 				count( $entry['off'] )
 			);
 		} else {
@@ -303,10 +303,10 @@ final class Note {
 				)
 			);
 		}
-		$answer = 'fixed' === $entry['answer'] ? __( 'Fixed', 'performant-plugin-conflict-finder' ) : __( 'Still broken', 'performant-plugin-conflict-finder' );
+		$answer = 'fixed' === $entry['answer'] ? __( 'Fixed', 'performant-conflict-finder' ) : __( 'Still broken', 'performant-conflict-finder' );
 		return sprintf(
 			/* translators: 1: the step number, 2: what was switched off, 3: the answer. */
-			__( '%1$d. Off: %2$s. Answer: %3$s', 'performant-plugin-conflict-finder' ),
+			__( '%1$d. Off: %2$s. Answer: %3$s', 'performant-conflict-finder' ),
 			$entry['step'],
 			$off,
 			$answer

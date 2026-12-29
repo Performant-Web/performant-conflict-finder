@@ -27,25 +27,25 @@ final class Preflight {
 		$reasons = array();
 
 		if ( LoaderInstaller::MISSING === $status ) {
-			$reasons[] = self::reason( 'loader_missing', __( 'The loader is not installed.', 'performant-plugin-conflict-finder' ) );
+			$reasons[] = self::reason( 'loader_missing', __( 'The loader is not installed.', 'performant-conflict-finder' ) );
 		}
 		if ( LoaderInstaller::FOREIGN === $status ) {
-			$reasons[] = self::reason( 'loader_foreign', __( 'A file with the loader\'s name is in the must-use folder, and it is not ours.', 'performant-plugin-conflict-finder' ) );
+			$reasons[] = self::reason( 'loader_foreign', __( 'A file with the loader\'s name is in the must-use folder, and it is not ours.', 'performant-conflict-finder' ) );
 		}
 		if ( LoaderInstaller::STALE === $status ) {
-			$reasons[] = self::reason( 'loader_stale', __( 'The loader is out of date.', 'performant-plugin-conflict-finder' ) );
+			$reasons[] = self::reason( 'loader_stale', __( 'The loader is out of date.', 'performant-conflict-finder' ) );
 		}
 		if ( self::updates_pending() ) {
 			$reasons[] = self::reason(
 				'updates_pending',
-				__( 'A plugin update is waiting. Update first, so the test runs on the plugins you will keep.', 'performant-plugin-conflict-finder' ),
+				__( 'A plugin update is waiting. Update first, so the test runs on the plugins you will keep.', 'performant-conflict-finder' ),
 				self_admin_url( 'update-core.php' )
 			);
 		}
 		if ( self::db_upgrade_pending() ) {
 			$reasons[] = self::reason(
 				'db_upgrade_pending',
-				__( 'A WordPress database upgrade is waiting.', 'performant-plugin-conflict-finder' ),
+				__( 'A WordPress database upgrade is waiting.', 'performant-conflict-finder' ),
 				self_admin_url( 'update-core.php' )
 			);
 		}
@@ -61,20 +61,20 @@ final class Preflight {
 	 */
 	public static function header( int $user_id ): string {
 		if ( null !== SessionStore::for_user( $user_id ) ) {
-			return __( 'Testing', 'performant-plugin-conflict-finder' );
+			return __( 'Testing', 'performant-conflict-finder' );
 		}
 
 		$codes = array_column( self::reasons(), 'code' );
 		if ( array_intersect( $codes, array( 'loader_missing', 'loader_foreign' ) ) ) {
-			return __( 'Loader not installed', 'performant-plugin-conflict-finder' );
+			return __( 'Loader not installed', 'performant-conflict-finder' );
 		}
 		if ( in_array( 'loader_stale', $codes, true ) ) {
-			return __( 'Loader out of date', 'performant-plugin-conflict-finder' );
+			return __( 'Loader out of date', 'performant-conflict-finder' );
 		}
 		if ( array_intersect( $codes, array( 'updates_pending', 'db_upgrade_pending' ) ) ) {
-			return __( 'Not safe to test: updates pending', 'performant-plugin-conflict-finder' );
+			return __( 'Not safe to test: updates pending', 'performant-conflict-finder' );
 		}
-		return __( 'Ready', 'performant-plugin-conflict-finder' );
+		return __( 'Ready', 'performant-conflict-finder' );
 	}
 
 	/**

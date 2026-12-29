@@ -10,7 +10,7 @@ const FIXTURES = [ MARKER, BASE ];
 const MARKER_FILE = `${ MARKER }/${ MARKER }.php`;
 const BASE_FILE = `${ BASE }/${ BASE }.php`;
 const PLUGINS = 'wp-content/plugins';
-const SOURCE = `${ PLUGINS }/performant-plugin-conflict-finder/tests/fixtures/plugins`;
+const SOURCE = `${ PLUGINS }/performant-conflict-finder/tests/fixtures/plugins`;
 // Never on wordpress.org's servers: the request must be refused before any download is tried.
 const INSTALL_SLUG = 'perfconflict-not-a-real-plugin';
 const USER = process.env.WP_USERNAME ?? 'admin';
@@ -76,7 +76,7 @@ test.describe( 'Plugin, theme and core changes during a test', () => {
 		for ( const slug of FIXTURES ) {
 			testsCli( `cp -r ${ SOURCE }/${ slug } ${ PLUGINS }/${ slug }` );
 		}
-		testsCli( `wp plugin activate ${ MARKER } performant-plugin-conflict-finder` );
+		testsCli( `wp plugin activate ${ MARKER } performant-conflict-finder` );
 	} );
 	test.afterAll( () => {
 		removeFixtures( FIXTURES );

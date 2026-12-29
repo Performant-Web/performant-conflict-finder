@@ -25,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       issue:
-        description: "Work on this issue instead of the next one: Performant-Web/performant-plugin-conflict-finder#<number>"
+        description: "Work on this issue instead of the next one: Performant-Web/performant-conflict-finder#<number>"
         type: string
         default: ""
       cause:
@@ -70,7 +70,7 @@ jobs:
           client-id: ${{ vars.AGENT_CLIENT_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-plugin-conflict-finder,factory
+          repositories: performant-conflict-finder,factory
           permission-contents: read
           permission-issues: read
           permission-pull-requests: read
@@ -139,7 +139,7 @@ jobs:
           client-id: ${{ vars.AGENT_CLIENT_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-plugin-conflict-finder
+          repositories: performant-conflict-finder
           permission-contents: write
           permission-pull-requests: write
           permission-issues: write
@@ -275,7 +275,7 @@ jobs:
           client-id: ${{ vars.AGENT_CLIENT_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-plugin-conflict-finder
+          repositories: performant-conflict-finder
           permission-pull-requests: write
           permission-issues: write
 
@@ -336,7 +336,7 @@ jobs:
           client-id: ${{ vars.AGENT_CLIENT_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-plugin-conflict-finder
+          repositories: performant-conflict-finder
           permission-contents: write
           permission-pull-requests: write
           permission-issues: write
@@ -374,7 +374,7 @@ jobs:
           client-id: ${{ vars.AGENT_CLIENT_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-plugin-conflict-finder
+          repositories: performant-conflict-finder
           permission-issues: write
 
       - name: Hand the issue to a person

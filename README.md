@@ -1,4 +1,4 @@
-# Performant Plugin Conflict Finder
+# Performant Conflict Finder
 
 > **In development.** Not released yet; nothing here is ready to install. Follow progress in the issues.
 

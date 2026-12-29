@@ -127,7 +127,7 @@ class ManualNoteTest extends TestCase {
 		$note   = ManualNote::text( $record, $this->environment() );
 		$this->assertStringContainsString( "Toggles (by hand):\n1. Turned off Alpha (also: Beta)\n2. Turned on c\n", $note );
 		$this->assertStringNotContainsString( 'Earlier toggles omitted.', $note );
-		$this->assertStringContainsString( 'WordPress 6.9, PHP 8.3, Performant Plugin Conflict Finder 0.2.0', $note );
+		$this->assertStringContainsString( 'WordPress 6.9, PHP 8.3, Performant Conflict Finder 0.2.0', $note );
 	}
 
 	public function test_note_says_earlier_toggles_were_omitted(): void {

@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const SITES = [ 'development', 'tests' ];
-const OURS = 'wp-content/plugins/performant-plugin-conflict-finder/';
+const OURS = 'wp-content/plugins/performant-conflict-finder/';
 // tests/e2e/debug-log.spec.ts makes this notice on purpose to prove the check sees ours.
 const DELIBERATE = 'perfconflict-deliberate-notice';
 

@@ -22,7 +22,7 @@ use Performant\ConflictFinder\Session\SessionStore;
  */
 final class Screen {
 
-	public const SLUG = 'performant-plugin-conflict-finder';
+	public const SLUG = 'performant-conflict-finder';
 
 	/**
 	 * Add the menu.
@@ -52,8 +52,8 @@ final class Screen {
 			return;
 		}
 		$hook = add_management_page(
-			__( 'Conflict Finder', 'performant-plugin-conflict-finder' ),
-			__( 'Conflict Finder', 'performant-plugin-conflict-finder' ),
+			__( 'Conflict Finder', 'performant-conflict-finder' ),
+			__( 'Conflict Finder', 'performant-conflict-finder' ),
 			'activate_plugins',
 			self::SLUG,
 			array( self::class, 'render' )
@@ -75,7 +75,7 @@ final class Screen {
 	 * Print the page.
 	 */
 	public static function render(): void {
-		echo '<div class="wrap"><h1>' . esc_html__( 'Conflict Finder', 'performant-plugin-conflict-finder' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'Conflict Finder', 'performant-conflict-finder' ) . '</h1>';
 		echo '<p><strong>' . esc_html( Preflight::header( get_current_user_id() ) ) . '</strong></p>';
 		self::notice();
 
@@ -111,20 +111,20 @@ final class Screen {
 		$off       = array_merge( $session['off'], $session['off_network'] );
 		$on        = max( 0, count( $inventory ) - count( $off ) );
 		/* translators: 1: step number, 2: plugins on, 3: all plugins. */
-		echo '<h2>' . esc_html( sprintf( __( 'Step %1$d: %2$d of %3$d plugins on', 'performant-plugin-conflict-finder' ), (int) $session['step'], $on, count( $inventory ) ) ) . '</h2>';
+		echo '<h2>' . esc_html( sprintf( __( 'Step %1$d: %2$d of %3$d plugins on', 'performant-conflict-finder' ), (int) $session['step'], $on, count( $inventory ) ) ) . '</h2>';
 		if ( array() === $off ) {
-			echo '<p>' . esc_html__( 'All optional plugins are off.', 'performant-plugin-conflict-finder' ) . '</p>';
+			echo '<p>' . esc_html__( 'All optional plugins are off.', 'performant-conflict-finder' ) . '</p>';
 		} else {
 			$names = array_map( static fn ( string $file ): string => self::plugin_label( $file, $inventory ), $off );
-			echo '<p>' . esc_html__( 'Switched off in this step:', 'performant-plugin-conflict-finder' ) . ' ' . esc_html( implode( ', ', $names ) ) . '</p>';
+			echo '<p>' . esc_html__( 'Switched off in this step:', 'performant-conflict-finder' ) . ' ' . esc_html( implode( ', ', $names ) ) . '</p>';
 		}
-		echo '<p>' . esc_html__( 'Check whether the problem is still there:', 'performant-plugin-conflict-finder' ) . ' ';
-		echo '<a href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the site', 'performant-plugin-conflict-finder' ) . '</a> | ';
-		echo '<a href="' . esc_url( admin_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the dashboard', 'performant-plugin-conflict-finder' ) . '</a></p>';
+		echo '<p>' . esc_html__( 'Check whether the problem is still there:', 'performant-conflict-finder' ) . ' ';
+		echo '<a href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the site', 'performant-conflict-finder' ) . '</a> | ';
+		echo '<a href="' . esc_url( admin_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open the dashboard', 'performant-conflict-finder' ) . '</a></p>';
 
 		foreach ( array(
-			'broken' => __( 'Still broken', 'performant-plugin-conflict-finder' ),
-			'fixed'  => __( 'Fixed', 'performant-plugin-conflict-finder' ),
+			'broken' => __( 'Still broken', 'performant-conflict-finder' ),
+			'fixed'  => __( 'Fixed', 'performant-conflict-finder' ),
 		) as $answer => $label ) {
 			self::form_open( 'answer', 'display:inline-block;margin-right:8px;' );
 			echo '<input type="hidden" name="answer" value="' . esc_attr( $answer ) . '"><input type="hidden" name="step_key" value="' . esc_attr( (string) $session['step_key'] ) . '">';
@@ -132,7 +132,7 @@ final class Screen {
 			echo '</form>';
 		}
 		self::form_open( 'end', 'display:inline-block;' );
-		submit_button( __( 'End test', 'performant-plugin-conflict-finder' ), 'secondary', 'perfconflict-end', false );
+		submit_button( __( 'End test', 'performant-conflict-finder' ), 'secondary', 'perfconflict-end', false );
 		echo '</form>';
 		ManualPanel::switch_form();
 		self::steps_table( $session['history'], $inventory );
@@ -151,23 +151,23 @@ final class Screen {
 			return;
 		}
 		$names = is_array( $record['names'] ?? null ) ? $record['names'] : array();
-		echo '<h2>' . esc_html__( 'Last result', 'performant-plugin-conflict-finder' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Last result', 'performant-conflict-finder' ) . '</h2>';
 		echo '<p><strong>' . esc_html( Note::summary( $record ) ) . '</strong></p>';
-		echo '<p>' . esc_html__( 'Nothing on the site was changed.', 'performant-plugin-conflict-finder' ) . '</p>';
+		echo '<p>' . esc_html__( 'Nothing on the site was changed.', 'performant-conflict-finder' ) . '</p>';
 
 		if ( 'fatal' === $record['type'] ) {
 			/* translators: 1: file relative to wp-content, 2: plugin folder. */
-			echo '<p>' . esc_html( sprintf( __( 'A fatal error ended the test. File: %1$s. Plugin: %2$s.', 'performant-plugin-conflict-finder' ), (string) ( $record['file'] ?? '' ), (string) ( $record['plugin'] ?? '' ) ) ) . '</p>';
+			echo '<p>' . esc_html( sprintf( __( 'A fatal error ended the test. File: %1$s. Plugin: %2$s.', 'performant-conflict-finder' ), (string) ( $record['file'] ?? '' ), (string) ( $record['plugin'] ?? '' ) ) ) . '</p>';
 			$hint = ManualNote::fatal_hint( $record );
 			if ( '' !== $hint ) {
 				echo '<p>' . esc_html( $hint ) . '</p>';
 			}
 		}
 		if ( 'culprit' === $record['type'] && ! empty( $record['plugins'][0]['file'] ) ) {
-			echo '<p><a href="' . esc_url( self_admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Go to Plugins', 'performant-plugin-conflict-finder' ) . '</a>';
+			echo '<p><a href="' . esc_url( self_admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Go to Plugins', 'performant-conflict-finder' ) . '</a>';
 			$uri = self::plugin_uri( (string) $record['plugins'][0]['file'] );
 			if ( '' !== $uri ) {
-				echo ' | <a href="' . esc_url( $uri ) . '" target="_blank" rel="noopener">' . esc_html__( 'Plugin\'s site', 'performant-plugin-conflict-finder' ) . '</a>';
+				echo ' | <a href="' . esc_url( $uri ) . '" target="_blank" rel="noopener">' . esc_html__( 'Plugin\'s site', 'performant-conflict-finder' ) . '</a>';
 			}
 			echo '</p>';
 		}
@@ -182,9 +182,9 @@ final class Screen {
 	 * @param string $text The note.
 	 */
 	public static function copy_box( string $text ): void {
-		echo '<p><label for="perfconflict-note"><strong>' . esc_html__( 'Plain-text note for a support request', 'performant-plugin-conflict-finder' ) . '</strong></label><br>';
+		echo '<p><label for="perfconflict-note"><strong>' . esc_html__( 'Plain-text note for a support request', 'performant-conflict-finder' ) . '</strong></label><br>';
 		echo '<textarea id="perfconflict-note" readonly rows="10" class="large-text code">' . esc_textarea( $text ) . '</textarea></p>';
-		echo '<p><button type="button" class="button" id="perfconflict-copy" data-target="perfconflict-note" hidden>' . esc_html__( 'Copy', 'performant-plugin-conflict-finder' ) . '</button> ';
+		echo '<p><button type="button" class="button" id="perfconflict-copy" data-target="perfconflict-note" hidden>' . esc_html__( 'Copy', 'performant-conflict-finder' ) . '</button> ';
 		echo '<span id="perfconflict-copied" aria-live="polite"></span></p>';
 	}
 
@@ -200,13 +200,13 @@ final class Screen {
 			return;
 		}
 		usort( $history, static fn ( array $a, array $b ): int => $a['step'] <=> $b['step'] );
-		echo '<table class="widefat striped" style="max-width:800px;margin:1em 0;"><thead><tr><th>' . esc_html__( 'Step', 'performant-plugin-conflict-finder' ) . '</th><th>' . esc_html__( 'Switched off', 'performant-plugin-conflict-finder' ) . '</th><th>' . esc_html__( 'Answer', 'performant-plugin-conflict-finder' ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped" style="max-width:800px;margin:1em 0;"><thead><tr><th>' . esc_html__( 'Step', 'performant-conflict-finder' ) . '</th><th>' . esc_html__( 'Switched off', 'performant-conflict-finder' ) . '</th><th>' . esc_html__( 'Answer', 'performant-conflict-finder' ) . '</th></tr></thead><tbody>';
 		foreach ( $history as $entry ) {
 			$labels = array_map(
 				static fn ( string $file ): string => isset( $names[ $file ] ) ? trim( $names[ $file ]['name'] . ' ' . $names[ $file ]['version'] ) : self::plugin_label( $file, $inventory ),
 				$entry['off']
 			);
-			$answer = 'fixed' === $entry['answer'] ? __( 'Fixed', 'performant-plugin-conflict-finder' ) : __( 'Still broken', 'performant-plugin-conflict-finder' );
+			$answer = 'fixed' === $entry['answer'] ? __( 'Fixed', 'performant-conflict-finder' ) : __( 'Still broken', 'performant-conflict-finder' );
 			echo '<tr><td>' . (int) $entry['step'] . '</td><td>' . esc_html( implode( ', ', $labels ) ) . '</td><td>' . esc_html( $answer ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
@@ -243,13 +243,13 @@ final class Screen {
 		$path = LoaderFile::path();
 		$text = array(
 			/* translators: %s: file path. */
-			'installed'       => sprintf( __( 'The loader is installed at %s.', 'performant-plugin-conflict-finder' ), $path ),
-			'foreign'         => __( 'A file with the loader\'s name is already in the must-use folder, and it is not ours. It was left as it is.', 'performant-plugin-conflict-finder' ),
-			'not_writable'    => __( 'The must-use folder can\'t be written to.', 'performant-plugin-conflict-finder' ),
-			'not_safe'        => __( 'The test was not started: it is not safe to test yet.', 'performant-plugin-conflict-finder' ),
-			'ended'           => __( 'The test has ended. Nothing on the site was changed.', 'performant-plugin-conflict-finder' ),
-			'old_answer'      => __( 'That answer was for an earlier step, so it was not used.', 'performant-plugin-conflict-finder' ),
-			'keep_data_saved' => __( 'Saved.', 'performant-plugin-conflict-finder' ),
+			'installed'       => sprintf( __( 'The loader is installed at %s.', 'performant-conflict-finder' ), $path ),
+			'foreign'         => __( 'A file with the loader\'s name is already in the must-use folder, and it is not ours. It was left as it is.', 'performant-conflict-finder' ),
+			'not_writable'    => __( 'The must-use folder can\'t be written to.', 'performant-conflict-finder' ),
+			'not_safe'        => __( 'The test was not started: it is not safe to test yet.', 'performant-conflict-finder' ),
+			'ended'           => __( 'The test has ended. Nothing on the site was changed.', 'performant-conflict-finder' ),
+			'old_answer'      => __( 'That answer was for an earlier step, so it was not used.', 'performant-conflict-finder' ),
+			'keep_data_saved' => __( 'Saved.', 'performant-conflict-finder' ),
 		);
 		if ( '' === $code ) {
 			return;
@@ -262,7 +262,7 @@ final class Screen {
 		if ( 'not_writable' === $code ) {
 			echo '<p><textarea readonly rows="8" class="large-text code">' . esc_textarea( LoaderFile::contents() ) . '</textarea></p>';
 			/* translators: %s: file path. */
-			echo '<p>' . esc_html( sprintf( __( 'Save this as %s to install it by hand.', 'performant-plugin-conflict-finder' ), $path ) ) . '</p>';
+			echo '<p>' . esc_html( sprintf( __( 'Save this as %s to install it by hand.', 'performant-conflict-finder' ), $path ) ) . '</p>';
 		}
 		echo '</div>';
 	}
@@ -272,11 +272,11 @@ final class Screen {
 	 */
 	private static function introduction(): void {
 		/* translators: %s: file path. */
-		$file = __( 'To do this, the plugin places one small file in the must-use plugins folder (%s). It is written only when you press the button below and removed when you deactivate this plugin.', 'performant-plugin-conflict-finder' );
-		echo '<p>' . esc_html__( 'Find which plugin causes a problem by switching plugins off in halves, for your own session only. Visitors and other users see the normal site, and nothing is saved.', 'performant-plugin-conflict-finder' ) . '</p>';
+		$file = __( 'To do this, the plugin places one small file in the must-use plugins folder (%s). It is written only when you press the button below and removed when you deactivate this plugin.', 'performant-conflict-finder' );
+		echo '<p>' . esc_html__( 'Find which plugin causes a problem by switching plugins off in halves, for your own session only. Visitors and other users see the normal site, and nothing is saved.', 'performant-conflict-finder' ) . '</p>';
 		echo '<p>' . esc_html( sprintf( $file, LoaderFile::path() ) ) . '</p>';
-		echo '<p>' . esc_html__( 'Some security plugins report a new file in that folder; this one is ours.', 'performant-plugin-conflict-finder' ) . '</p>';
-		echo '<p>' . esc_html__( 'A CDN that ignores \'no-store\' may still serve you a cached page during a test.', 'performant-plugin-conflict-finder' ) . '</p>';
+		echo '<p>' . esc_html__( 'Some security plugins report a new file in that folder; this one is ours.', 'performant-conflict-finder' ) . '</p>';
+		echo '<p>' . esc_html__( 'A CDN that ignores \'no-store\' may still serve you a cached page during a test.', 'performant-conflict-finder' ) . '</p>';
 	}
 
 	/**
@@ -284,17 +284,17 @@ final class Screen {
 	 */
 	private static function loader_block(): void {
 		$status = LoaderInstaller::status();
-		echo '<h2>' . esc_html__( 'The loader', 'performant-plugin-conflict-finder' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'The loader', 'performant-conflict-finder' ) . '</h2>';
 		echo '<p><code>' . esc_html( LoaderFile::path() ) . '</code></p>';
 		if ( LoaderInstaller::FOREIGN === $status ) {
-			echo '<p>' . esc_html__( 'A file with the loader\'s name is already in the must-use folder, and it is not ours. It was left as it is.', 'performant-plugin-conflict-finder' ) . '</p>';
+			echo '<p>' . esc_html__( 'A file with the loader\'s name is already in the must-use folder, and it is not ours. It was left as it is.', 'performant-conflict-finder' ) . '</p>';
 		}
 		if ( LoaderInstaller::MISSING === $status || LoaderInstaller::STALE === $status ) {
 			self::form_open( 'install' );
 			if ( LoaderInstaller::STALE === $status ) {
-				echo '<p>' . esc_html__( 'The loader is out of date.', 'performant-plugin-conflict-finder' ) . '</p>';
+				echo '<p>' . esc_html__( 'The loader is out of date.', 'performant-conflict-finder' ) . '</p>';
 			}
-			$label = LoaderInstaller::STALE === $status ? __( 'Update the loader', 'performant-plugin-conflict-finder' ) : __( 'Install the loader', 'performant-plugin-conflict-finder' );
+			$label = LoaderInstaller::STALE === $status ? __( 'Update the loader', 'performant-conflict-finder' ) : __( 'Install the loader', 'performant-conflict-finder' );
 			submit_button( $label, 'secondary' );
 			echo '</form>';
 		}
@@ -309,11 +309,11 @@ final class Screen {
 		if ( array() === $reasons ) {
 			return;
 		}
-		echo '<h2>' . esc_html__( 'Before you start', 'performant-plugin-conflict-finder' ) . '</h2><ul class="ul-disc">';
+		echo '<h2>' . esc_html__( 'Before you start', 'performant-conflict-finder' ) . '</h2><ul class="ul-disc">';
 		foreach ( $reasons as $reason ) {
 			echo '<li>' . esc_html( $reason['message'] );
 			if ( $reason['link'] ) {
-				echo ' <a href="' . esc_url( $reason['link'] ) . '">' . esc_html__( 'Go to Updates', 'performant-plugin-conflict-finder' ) . '</a>';
+				echo ' <a href="' . esc_url( $reason['link'] ) . '">' . esc_html__( 'Go to Updates', 'performant-conflict-finder' ) . '</a>';
 			}
 			echo '</li>';
 		}
@@ -330,21 +330,21 @@ final class Screen {
 		$units     = Dependencies::plan( $inventory, array() )['units'];
 
 		self::form_open( 'start' );
-		echo '<h2>' . esc_html__( 'Keep on during the test', 'performant-plugin-conflict-finder' ) . '</h2>';
+		echo '<h2>' . esc_html__( 'Keep on during the test', 'performant-conflict-finder' ) . '</h2>';
 		foreach ( $units as $unit ) {
 			echo '<p>';
 			if ( count( $unit ) > 1 ) {
-				echo '<em>' . esc_html__( 'These move together:', 'performant-plugin-conflict-finder' ) . '</em><br>';
+				echo '<em>' . esc_html__( 'These move together:', 'performant-conflict-finder' ) . '</em><br>';
 			}
 			foreach ( $unit as $file ) {
 				$plugin = $inventory[ $file ];
-				$label  = trim( $plugin['name'] . ' ' . $plugin['version'] ) . ( $plugin['network'] ? ' ' . __( '(network)', 'performant-plugin-conflict-finder' ) : '' );
+				$label  = trim( $plugin['name'] . ' ' . $plugin['version'] ) . ( $plugin['network'] ? ' ' . __( '(network)', 'performant-conflict-finder' ) : '' );
 				echo '<label><input type="checkbox" name="keep_on[]" value="' . esc_attr( $file ) . '"> ' . esc_html( $label ) . '</label><br>';
 			}
 			echo '</p>';
 		}
-		echo '<h2>' . esc_html__( 'Start the test', 'performant-plugin-conflict-finder' ) . '</h2>';
-		submit_button( __( 'Start the test', 'performant-plugin-conflict-finder' ), 'primary', 'submit', false, array() === $reasons ? array() : array( 'disabled' => 'disabled' ) );
+		echo '<h2>' . esc_html__( 'Start the test', 'performant-conflict-finder' ) . '</h2>';
+		submit_button( __( 'Start the test', 'performant-conflict-finder' ), 'primary', 'submit', false, array() === $reasons ? array() : array( 'disabled' => 'disabled' ) );
 		if ( array() !== $reasons ) {
 			echo ' <span>' . esc_html( $reasons[0]['message'] ) . '</span>';
 		}
@@ -356,8 +356,8 @@ final class Screen {
 	 */
 	private static function keep_data_form(): void {
 		self::form_open( 'keep_data' );
-		echo '<p><label><input type="checkbox" name="keep_data" value="1"' . checked( (bool) get_option( 'perfconflict_keep_data' ), true, false ) . '> ' . esc_html__( 'Keep the last result when the plugin is deleted', 'performant-plugin-conflict-finder' ) . '</label></p>';
-		submit_button( __( 'Save', 'performant-plugin-conflict-finder' ), 'secondary' );
+		echo '<p><label><input type="checkbox" name="keep_data" value="1"' . checked( (bool) get_option( 'perfconflict_keep_data' ), true, false ) . '> ' . esc_html__( 'Keep the last result when the plugin is deleted', 'performant-conflict-finder' ) . '</label></p>';
+		submit_button( __( 'Save', 'performant-conflict-finder' ), 'secondary' );
 		echo '</form>';
 	}
 

@@ -207,7 +207,7 @@ class MultisiteFlowTest extends WP_UnitTestCase {
 		global $submenu;
 		Screen::add_menu();
 		$slugs = array_column( $submenu['tools.php'] ?? array(), 2 );
-		$this->assertNotContains( 'performant-plugin-conflict-finder', $slugs );
+		$this->assertNotContains( 'performant-conflict-finder', $slugs );
 		restore_current_blog();
 	}
 

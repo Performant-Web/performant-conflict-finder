@@ -281,6 +281,13 @@ rm -rf /tmp/perfcron-e2e && mkdir -p /tmp/perfcron-e2e && chown www-data /tmp/pe
 			WP_BASE_URL=\"\$base_url\" PERFCONFLICT_WP_ROOT=/var/www/html PERFCRON_BROWSER_CHANNEL=chromium \
 			node_modules/.bin/playwright test --reporter=list ${CI:+--retries=1} ${E2E_OPTIONS:-} $specs"
 	counts="$(grep -E '^ *[0-9]+ (passed|failed|flaky|skipped)' "$LOGS/$log" | sed 's/^ *//; s/ (.*//' | paste -sd, - | sed 's/,/, /g' || true)"
+	# Playwright exits 0 when every spec skipped or none matched. E2E_NEED_PASS (the
+	# multisite step) makes zero passed tests a FAIL, so a silent skip can't go green.
+	passed="$(grep -Eo '^ *[0-9]+ passed' "$LOGS/$log" | grep -Eo '[0-9]+' | tail -n1 || true)"
+	if [ -n "${E2E_NEED_PASS:-}" ] && [ "${passed:-0}" = 0 ]; then
+		echo "no multisite case ran: Playwright reported no passed test" >>"$LOGS/$log"
+		STATUS=1
+	fi
 	e2e_ci_details
 	if [ "$STATUS" = 0 ]; then
 		report PASS "$name" "$what: ${counts:-done}" "$SECS"
@@ -304,6 +311,7 @@ wpr() { php -dmemory_limit=512M "$(command -v wp)" --allow-root "$@"; }
 cp wp-config.php /tmp/perfcron-single-wp-config.php
 had_htaccess=0; [ -f .htaccess ] && { had_htaccess=1; cp .htaccess /tmp/perfcron-single-htaccess; }
 wpr db export /tmp/perfcron-single.sql >/dev/null || exit 1
+wpr option get home >/tmp/perfcron-single-home || exit 1
 restore_single_site() {
 	cat /tmp/perfcron-single-wp-config.php >wp-config.php
 	if [ "$had_htaccess" = 1 ]; then cat /tmp/perfcron-single-htaccess >.htaccess; else rm -f .htaccess; fi
@@ -312,13 +320,30 @@ restore_single_site() {
 trap restore_single_site EXIT
 wpr db reset --yes >/dev/null &&
 	wpr core multisite-install --url=http://localhost --title="Multisite e2e" --admin_user=admin --admin_password=password --admin_email=admin@example.com --skip-email >/dev/null &&
-	wpr plugin activate performant-plugin-conflict-finder --network >/dev/null || exit 1
+	wpr plugin activate performant-plugin-conflict-finder --network >/dev/null || { echo "multisite conversion failed: no multisite specs ran" >&2; exit 1; }
 chown -R www-data:www-data /var/www/html/wp-content/uploads 2>/dev/null
 cd - >/dev/null'
 
+# check_single_site_restored: after the multisite run, the EXIT trap has put the
+# single-site database and wp-config.php back. Proven here, so a failed restore
+# fails this step rather than breaking the checks that run after it.
+check_single_site_restored() {
+	step restore single-site-restore.log "$WP_FN
+cd /var/www/html || exit 1
+[ \"\$(wp_in_stack eval 'echo is_multisite() ? 1 : 0;')\" = 0 ] && [ \"\$(wp_in_stack option get home)\" = \"\$(cat /tmp/perfcron-single-home)\" ]"
+	if [ "$STATUS" = 0 ]; then
+		report PASS "Multisite restore" "single-site again, home unchanged" "$SECS"
+	else
+		report FAIL "Multisite restore" "restore failed: the site is still a network or its home changed" "$SECS"
+	fi
+}
+
+# The multisite step runs after the single-site specs (check_e2e && check_e2e_multisite),
+# so a red single-site run skips it. The restore check runs whatever this one reports.
 check_e2e_multisite() {
 	E2E_NAME="Playwright multisite" E2E_LOG=playwright-multisite.log E2E_PRE="$E2E_MULTISITE_PRE" \
-		E2E_OPTIONS="--grep @multisite" check_e2e
+		E2E_OPTIONS="--grep @multisite" E2E_NEED_PASS=1 check_e2e
+	check_single_site_restored
 }
 
 # SPEC §10's first budget, the part wp profile can measure: a front-end page

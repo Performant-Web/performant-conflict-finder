@@ -56,11 +56,12 @@ export async function installLoader( page: Page ): Promise< void > {
 /**
  * Click a button on the screen and wait for the page it sends us to. When the button is not there, say which page
  * we are on and what it shows: a CI log carries only this message, not the screenshot.
+ * The wait is the config's action timeout unless `timeout` is given (only the self-check passes one, to stay fast).
  */
-async function clickToNavigate( page: Page, name: string ): Promise< void > {
+export async function clickToNavigate( page: Page, name: string, timeout?: number ): Promise< void > {
 	const button = page.getByRole( 'button', { name } );
 	try {
-		await button.waitFor( { timeout: 10_000 } );
+		await button.waitFor( { timeout } );
 	} catch {
 		const shown = ( await page.locator( 'body' ).innerText().catch( () => '(the page has no body)' ) ).replace( /\s+/g, ' ' ).slice( 0, 600 );
 		throw new Error( `No "${ name }" button on ${ page.url() }. The page shows: ${ shown }` );

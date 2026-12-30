@@ -325,6 +325,10 @@ wpr db reset --yes >/dev/null &&
 	wpr core multisite-install --url=http://localhost --title="Multisite e2e" --admin_user=admin --admin_password=password --admin_email=admin@example.com --skip-email >/dev/null &&
 	wpr plugin activate performant-conflict-finder --network >/dev/null || { echo "multisite conversion failed: no multisite specs ran" >&2; exit 1; }
 chown -R www-data:www-data /var/www/html/wp-content/uploads 2>/dev/null
+# multisite-install has just rewritten wp-config.php, and the web server opcache (revalidate_freq=2) can keep
+# serving the single-site copy for up to 2 s. A login made in that window gets a cookie name hashed from the single-site
+# siteurl, which a network does not accept: every page then redirects to wp-login.php (the @multisite specs, nightly #162).
+sleep 3
 cd - >/dev/null'
 
 # check_single_site_restored: after the multisite run, the EXIT trap has put the

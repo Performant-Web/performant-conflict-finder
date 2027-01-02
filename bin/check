@@ -350,7 +350,12 @@ cd /var/www/html || exit 1
 check_e2e_multisite() {
 	E2E_NAME="Playwright multisite" E2E_LOG=playwright-multisite.log E2E_PRE="$E2E_MULTISITE_PRE" \
 		E2E_OPTIONS="--grep @multisite" E2E_NEED_PASS=1 check_e2e
-	check_single_site_restored
+	# Nothing to restore when the step skipped (an image without browsers): E2E_MULTISITE_PRE never ran.
+	if in_stack 'test -f /tmp/perfcron-single-home' >/dev/null 2>&1; then
+		check_single_site_restored
+	else
+		skip "Multisite restore" "the multisite step did not run"
+	fi
 }
 
 # SPEC §10's first budget, the part wp profile can measure: a front-end page

@@ -55,8 +55,12 @@ class LoaderTest extends WP_UnitTestCase {
 	/**
 	 * WordPress's test base keeps a snapshot of the meta registry on the test object, closures included. A failing
 	 * assertion puts this object in its exception trace, and the isolated child process cannot serialize a closure.
+	 * Older WordPress test suites (6.8, our floor) keep no such snapshot, so there is nothing to clear there.
 	 */
 	private function forget_meta_snapshot(): void {
+		if ( ! property_exists( \WP_UnitTestCase_Base::class, 'original_meta_state' ) ) {
+			return;
+		}
 		$property = perfconflict_accessible( new \ReflectionProperty( \WP_UnitTestCase_Base::class, 'original_meta_state' ) );
 		$property->setValue( $this, array() );
 	}

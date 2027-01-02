@@ -118,7 +118,7 @@ class ScreenTest extends WP_UnitTestCase {
 		$out                         = $this->page();
 		$this->assertMatchesRegularExpression( '#<textarea[^>]*>(.*?)</textarea>#s', $out );
 		preg_match( '#<textarea[^>]*>(.*?)</textarea>#s', $out, $m );
-		$this->assertSame( LoaderFile::contents(), html_entity_decode( $m[1] ) );
+		$this->assertSame( LoaderFile::contents(), html_entity_decode( $m[1], ENT_QUOTES ) );
 	}
 
 	public function test_unknown_notice_shows_nothing(): void {
@@ -262,7 +262,7 @@ class ScreenTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'plugins.php', $out );
 		$this->assertMatchesRegularExpression( '#<textarea[^>]*id="perfconflict-note"[^>]*>(.*?)</textarea>#s', $out );
 		preg_match( '#<textarea[^>]*id="perfconflict-note"[^>]*>(.*?)</textarea>#s', $out, $m );
-		$this->assertSame( Note::text( $record, Note::environment() ), html_entity_decode( $m[1] ) );
+		$this->assertSame( Note::text( $record, Note::environment() ), html_entity_decode( $m[1], ENT_QUOTES ) );
 		$this->assertMatchesRegularExpression( '/<button[^>]*hidden[^>]*>Copy/', $out );
 		$this->assertStringContainsString( 'perfconflict_start', $out, 'a new test can start from the same page' );
 	}

@@ -19,6 +19,7 @@ if ( ! file_exists( $perfconflict_tests_dir . '/includes/functions.php' ) ) {
 define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', dirname( __DIR__, 2 ) . '/vendor/yoast/phpunit-polyfills' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound
 
 require_once $perfconflict_tests_dir . '/includes/functions.php';
+require_once __DIR__ . '/accessible.php';
 
 // A folder of our own, so the loader tests can create, lock and delete it. It does not exist until a test makes it.
 define( 'WPMU_PLUGIN_DIR', sys_get_temp_dir() . '/perfconflict-mu-plugins-' . getmypid() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound

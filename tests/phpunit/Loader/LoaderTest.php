@@ -57,7 +57,7 @@ class LoaderTest extends WP_UnitTestCase {
 	 * assertion puts this object in its exception trace, and the isolated child process cannot serialize a closure.
 	 */
 	private function forget_meta_snapshot(): void {
-		$property = new \ReflectionProperty( \WP_UnitTestCase_Base::class, 'original_meta_state' );
+		$property = perfconflict_accessible( new \ReflectionProperty( \WP_UnitTestCase_Base::class, 'original_meta_state' ) );
 		$property->setValue( $this, array() );
 	}
 
